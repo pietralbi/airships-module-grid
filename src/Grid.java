@@ -1,13 +1,20 @@
 package com.zarkonnen.airships;
 
 import java.util.*;
+import com.zarkonnen.catengine.Img;
+import com.zarkonnen.catengine.util.Pt;
+import com.zarkonnen.catengine.util.Clr;
 
 public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> {
     private final int columns;
     private final ScrollBar.ScrollElementAdapter<Object> nativeRows;
     private static final ThreadLocal<Grid> ACTIVE = new ThreadLocal<>();
     private int tileHeight, line, gap;
-    private String cost, label;
+    private int buttonX, buttonY, buttonIndex, artWidth, artHeight;
+    private Object entry;
+    private String cost;
+    private static final Clr TILE = new Clr(255,230,174,21);
+    private static final Clr GOLD = new Clr(246,215,112);
     private boolean selected;
 
     Grid(int columns, ScrollBar.ScrollElementAdapter<Object> nativeRows) {
@@ -19,11 +26,11 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
                               List<Object> items, ScrollBar.ScrollElementAdapter<Object> mode) {
         if (mode == EditMode.MODULES && items != null) {
             int scale = AirshipGame.instance.currentGUIScale == GUIScale.LARGE ? 2 : 1;
-            int gap = 14*scale;
+            int gap = 10*scale;
             int available = w - ScrollBar.SCROLL_BAR_W - 2*MyDraw.PANEL_INSET;
-            int controls = 4*MyDraw.ICON_BUTTON_SZ+3*MyDraw.BUTTON_SPACING;
-            int count = Math.max(1, (available+gap)/Math.max(220*scale, 70*scale+controls+gap));
-            if (PAYLOAD != null && Boolean.getBoolean("airships.grid.labelsReady")) {
+            int controls = 2*MyDraw.ICON_BUTTON_SZ+MyDraw.BUTTON_SPACING;
+            int count = Math.max(1, Math.min(3,(available+gap)/(64*scale+controls+gap)));
+            if (PAYLOAD != null && PANEL != null && SHIP != null && Boolean.getBoolean("airships.grid.labelsReady")) {
                 Grid grid = new Grid(count, mode);
                 grid.gap = gap;
                 grid.line = (int)Math.ceil(d.textSize("Ag", AGame.FOUNT).y)+2;
@@ -40,8 +47,71 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
         return g == null ? spriteHeight + MyDraw.SCROLL_EL_SPACING + 4 : g.tileHeight;
     }
 
-    public static int buttonInset(MyDraw d) {
-        return ACTIVE.get() == null ? (int)d.textSize("$1000", AGame.FOUNT).x : 0;
+    private static final ThreadLocal<Integer> STOCK_Y = new ThreadLocal<>();
+    public static int buttonTop(int y) {
+        Grid g = ACTIVE.get();
+        if (g == null) { STOCK_Y.set(y); return y; }
+        g.buttonIndex=0;
+        return g.buttonY=y+g.line+2;
+    }
+
+    public static int nextX(int x) {
+        Grid g = ACTIVE.get();
+        int step = MyDraw.ICON_BUTTON_SZ+MyDraw.BUTTON_SPACING;
+        if (g == null) return x-step;
+        return g.buttonX-(++g.buttonIndex%2)*step;
+    }
+
+    public static int nextY() {
+        Grid g = ACTIVE.get();
+        if (g == null) return STOCK_Y.get();
+        return g.buttonY+(g.buttonIndex/2)*(MyDraw.ICON_BUTTON_SZ+MyDraw.BUTTON_SPACING);
+    }
+
+    public static void scaleArt(MyDraw d, double scale) {
+        Grid g = ACTIVE.get();
+        if (g != null) {
+            try {
+                ModuleType type=(ModuleType)PAYLOAD.get(g.entry);
+                Airship ship=(Airship)SHIP.get(g.entry);
+                int left=0, top=0, right=type.getW(), bottom=type.getH();
+                for (ExternalApp a : type.getExternalApps(ship.currentBonuses,false,false)) {
+                    int dx=ship.flipped ? type.getW()-a.dx-a.app.width() : a.dx;
+                    left=Math.min(left,dx);
+                    top=Math.min(top,a.dy);
+                    right=Math.max(right,dx+a.app.width());
+                    bottom=Math.max(bottom,a.dy+a.app.height());
+                }
+                int x0=16*left, y0=16*top, x1=16*right, y1=16*bottom;
+                WeaponAppearance weapon=type.weaponAppearance(ship.currentBonuses);
+                if (weapon!=null) {
+                    Img img=ship.flipped ? weapon.flippedbarrel : weapon.barrel;
+                    if (weapon.barrelAnimation!=null) {
+                        WeaponAppearance.BarrelAnimation anim=ship.flipped ?
+                            weapon.flippedBarrelAnimation : weapon.barrelAnimation;
+                        if (anim!=null && !anim.frames.isEmpty()) img=anim.frames.get(0);
+                    }
+                    Pt offset=ship.flipped ? weapon.flippedBarrelOffset : weapon.barrelOffset;
+                    if (img!=null && offset!=null && type.getFireArc(ship.currentBonuses)!=null) {
+                        double angle=type.getFireArc(ship.currentBonuses).getMiddle().radians;
+                        double c=Math.abs(Math.cos(angle)), s=Math.abs(Math.sin(angle));
+                        double cx=(int)offset.x+img.srcWidth/2.0, cy=(int)offset.y+img.srcHeight/2.0;
+                        double rx=(c*img.srcWidth+s*img.srcHeight)/2;
+                        double ry=(c*img.srcHeight+s*img.srcWidth)/2;
+                        x0=Math.min(x0,(int)Math.floor(cx-rx));
+                        y0=Math.min(y0,(int)Math.floor(cy-ry));
+                        x1=Math.max(x1,(int)Math.ceil(cx+rx));
+                        y1=Math.max(y1,(int)Math.ceil(cy+ry));
+                    }
+                }
+                // Fit the complete silhouette, including barrels, into the left pane.
+                scale=Math.min((double)g.artWidth/(x1-x0),(double)g.artHeight/(y1-y0));
+                double dx=(g.artWidth-(x1-x0)*scale)/2-x0*scale;
+                double dy=(g.artHeight-(y1-y0)*scale)/2-y0*scale;
+                d.shift(4+Math.floor(dx),4+Math.floor(dy));
+            } catch (IllegalAccessException ignored) { }
+        }
+        d.scale(scale,scale);
     }
 
     public static String price(String price) {
@@ -54,7 +124,6 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
     public static String fit(MyDraw d, String name, int budget, boolean selected) {
         Grid g = ACTIVE.get();
         if (g != null) {
-            g.label = name;
             g.selected = selected;
             return "";
         }
@@ -73,10 +142,10 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
         return "";
     }
 
-    private static final java.lang.reflect.Field PAYLOAD = payload();
-    private static java.lang.reflect.Field payload() {
+    private static final java.lang.reflect.Field PAYLOAD = field("o"), SHIP = field("ship"), PANEL = field("p");
+    private static java.lang.reflect.Field field(String name) {
         try {
-            return Class.forName("com.zarkonnen.airships.EditMode$Entry").getField("o");
+            return Class.forName("com.zarkonnen.airships.EditMode$Entry").getField(name);
         } catch (ReflectiveOperationException e) {
             return null;
         }
@@ -108,26 +177,24 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
     }
 
     public int getHeight(List<Object> row, MyDraw d, int w) {
-        int height = 0;
-        int cell = width(row, w);
-        for (Object item : row) height = Math.max(height, nativeRows.getHeight(item, d, cell));
-        if (!module(row.get(0))) return height;
-        // External artwork can extend past the module footprint.
-        int art = Math.max(height+gap, MyDraw.ICON_BUTTON_SZ+6);
-        return art + lines(row,d,cell)*line + 8;
-    }
-
-    private int lines(List<Object> row, MyDraw d, int cell) {
-        double reserve = d.textSize("$99999", AGame.FOUNT).x+gap;
+        if (!module(row.get(0))) return nativeRows.getHeight(row.get(0),d,w);
+        int height = Math.max(3*line, line+MyDraw.ICON_BUTTON_SZ+8);
         for (Object item : row) {
-            try {
-                ModuleType type = (ModuleType)PAYLOAD.get(item);
-                if (d.textSize(type.getName(), AGame.FOUNT).x+reserve>cell) return 2;
-            } catch (IllegalAccessException e) {
-                return 2;
+            if (controls(item)>2) {
+                height=Math.max(height,line+8+2*MyDraw.ICON_BUTTON_SZ+MyDraw.BUTTON_SPACING);
+                break;
             }
         }
-        return 1;
+        return height+6;
+    }
+
+    private int controls(Object item) {
+        try {
+            ModuleType t=(ModuleType)PAYLOAD.get(item);
+            EditPalettePanel p=(EditPalettePanel)PANEL.get(item);
+            return (t.isVariantGroupMember()?1:0)+(t.getFlippedIfAvailable()!=null?1:0)
+                +(t.getVerticalFlippedIfAvailable()!=null?1:0)+(p.replaceModuleSrc!=null?1:0);
+        } catch (IllegalAccessException e) { return 4; }
     }
 
     public void draw(List<Object> row, MyDraw d, int x, int y, int w) {
@@ -136,35 +203,28 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
             nativeRows.draw(row.get(0),d,x,y,w);
             return;
         }
-        tileHeight = getHeight(row,d,w)-8;
-        int lines = lines(row,d,cell);
+        tileHeight = getHeight(row,d,w)-6;
+        int reserve=(int)Math.ceil(d.textSize("$9999",AGame.FOUNT).x);
         for (Object item : row) {
-            label = cost = "";
+            cost = "";
+            selected=false;
+            entry=item;
+            buttonX=x+cell-MyDraw.ICON_BUTTON_SZ;
+            artHeight=tileHeight-8;
+            int buttons=controls(item);
+            int controlWidth=buttons>1 ? 2*MyDraw.ICON_BUTTON_SZ+MyDraw.BUTTON_SPACING
+                                      : buttons*MyDraw.ICON_BUTTON_SZ;
+            artWidth=Math.max(1,cell-10-Math.max(reserve,controlWidth));
+            d.rect(TILE,x,y,cell,tileHeight);
             ACTIVE.set(this);
             try {
                 nativeRows.draw(item, d, x, y, cell);
             } finally {
                 ACTIVE.remove();
             }
-            int baseline = y+tileHeight-lines*line;
-            java.util.function.ToDoubleFunction<String> measure = s -> d.textSize(s, AGame.FOUNT).x;
-            int priceWidth = (int)Math.ceil(measure.applyAsDouble(cost));
-            int budget = cell-priceWidth-gap;
-            String color = selected ? MyDraw.SELECTED_C : "";
-            String first = label;
-            if (lines == 1) {
-                first = fitLabel(label,budget,measure);
-            } else if (measure.applyAsDouble(label) > budget) {
-                int split = label.length();
-                while (split>0 && measure.applyAsDouble(label.substring(0,split))>budget)
-                    split = label.offsetByCodePoints(split,-1);
-                int space = label.lastIndexOf(' ',split);
-                if (space>0 && measure.applyAsDouble(label.substring(space+1))<=cell) split=space;
-                first = label.substring(0,split);
-                d.text(color+fitLabel(label.substring(split).trim(), cell, measure),AGame.FOUNT,x,baseline+line);
-            }
-            d.text(color+first,AGame.FOUNT,x,baseline);
-            d.text(cost,AGame.FOUNT,x+cell-priceWidth,baseline);
+            int priceWidth=(int)Math.ceil(d.textSize(cost,AGame.FOUNT).x);
+            if (selected) d.rect(GOLD,x,y+tileHeight-2,cell,2);
+            d.text((selected ? MyDraw.SELECTED_C : "")+cost,AGame.FOUNT,x+cell-priceWidth-3,y+1);
             x += cell+gap;
         }
     }

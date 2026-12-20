@@ -13,4 +13,4 @@ The build uses JAVA_HOME or the locally discovered Wolfram JDK 21. Pass -Jdk wit
 
 The preview runs the bundled JVM using Airships.json and passes SteamAppId and SteamGameId only to the child process. Run `./scripts/preview.ps1 -Check` to test Steam initialization and palette loading without opening the game. Exit and start normally through Steam to restore the stock UI. No game files need editing.
 
-The grid reserves the top of each tile for artwork and native controls. Prices align right below them. Names wrap to two lines and exceptionally long labels end in an ellipsis. Column count depends on available width and UI scale. The standalone Airship Editor was tested at 1920 × 1080 with two columns.
+The grid shows up to three columns. Each tile centers the module artwork beside the price and native controls. Hover over the sprite for the full name and statistics. Selected modules use a gold price and underline. Tested in the standalone Airship Editor at 1920 × 1080 with Capybara Compendium content.

@@ -37,9 +37,13 @@ public final class Agent implements ClassFileTransformer {
                 System.arraycopy(code,0,b,draw+1576,code.length);
                 // Pass the native price to the caption renderer before text measurement.
                 replace(b, draw+1542, draw+1556, 25,17,184,4,233,58,17,21,5,16,64,100);
-                // Width budget for non-grid labels is conservative. Grid buttons
-                // align to the right instead of leaving space for a $1000 string.
-                replace(b, draw+2060, draw+2073, 44,184,4,237);
+                // Fit artwork before the native renderer draws external parts.
+                replace(b,draw+267,draw+275,44,24,10,184,4,245);
+                // Keep native button hooks and tooltips on the same coordinates.
+                replace(b,draw+2060,draw+2074,21,4,184,4,237,54,4);
+                for (int site : new int[]{2137,2210,2329}) {
+                    replace(b,draw+site,draw+site+12,21,20,184,4,249,54,20,184,4,253,54,4);
+                }
                 // Extend the native click rectangle and both tooltip branches.
                 replace(b,draw+1239,draw+1247,184,4,241,96);
                 replace(b,draw+1886,draw+1892,184,4,241);
@@ -52,7 +56,7 @@ public final class Agent implements ClassFileTransformer {
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
             DataOutputStream out = new DataOutputStream(buf);
             out.write(b, 0, 8);
-            out.writeShort(base+(labels ? 18 : 6));
+            out.writeShort(base+(labels ? 30 : 6));
             int end = labels ? 18811 : 13111;
             out.write(b, 10, end-10);
             out.writeByte(1); out.writeUTF(PKG + "Grid");
@@ -66,8 +70,11 @@ public final class Agent implements ClassFileTransformer {
             out.writeByte(10); out.writeShort(base+1); out.writeShort(base+4);
             if (labels) {
                 method(out,1254,"price","(Ljava/lang/String;)Ljava/lang/String;");
-                method(out,1258,"buttonInset","(L"+PKG+"MyDraw;)I");
+                method(out,1258,"buttonTop","(I)I");
                 method(out,1262,"extent","(I)I");
+                method(out,1266,"scaleArt","(L"+PKG+"MyDraw;D)V");
+                method(out,1270,"nextX","(I)I");
+                method(out,1274,"nextY","()I");
             }
             out.write(b, end, b.length-end);
             if (labels) System.setProperty("airships.grid.labelsReady","true");
