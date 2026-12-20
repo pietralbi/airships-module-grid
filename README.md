@@ -2,7 +2,7 @@
 
 Browse ship parts by shape and price in **Airships: Conquer the Skies**. This unofficial Windows mod turns the editor's scrolling module list into a resizable grid. Keep four columns for a quick overview, or use fewer columns for larger previews.
 
-**[Download the Windows beta](https://github.com/pietralbi/airships-module-grid/releases/download/v0.1.0-beta.1/Airships-Module-Grid-v0.1.0-beta.1-windows.zip)** · [Release notes](https://github.com/pietralbi/airships-module-grid/releases/tag/v0.1.0-beta.1) · [Report a bug](https://github.com/pietralbi/airships-module-grid/issues/new)
+**[Download beta 2 for Windows](https://github.com/pietralbi/airships-module-grid/releases/download/v0.1.0-beta.2/Airships-Module-Grid-v0.1.0-beta.2-windows.zip)** · [Release notes](https://github.com/pietralbi/airships-module-grid/releases/tag/v0.1.0-beta.2) · [Report a bug](https://github.com/pietralbi/airships-module-grid/issues/new)
 
 ## Before and after
 
@@ -20,7 +20,7 @@ Requires the Steam version of Airships. Tested with **v1.2.15.3 · Steam build 2
 2. Download the Windows ZIP above and extract the whole archive into a writable folder. Keep the included `.local` and `scripts` folders together.
 3. Double-click **Play.cmd**. Open **Design & Fight → Airship Editor** and look for the column controls in the top bar.
 
-If your Steam library is on another drive, open PowerShell in the extracted folder and supply your game directory.
+The launcher checks the Steam installation and additional libraries automatically. If detection fails or you have multiple copies, open PowerShell in the extracted folder and specify the game directory.
 
 ```powershell
 .\Play.cmd -Game "D:\SteamLibrary\steamapps\common\Airships Conquer the Skies"
@@ -30,13 +30,16 @@ If your Steam library is on another drive, open PowerShell in the extracted fold
 
 ## Controls
 
-In the current source build, Search and Remove Module share a row. The selected part uses the full row underneath. The beta 1 download and screenshot above show the earlier layout with the actions beside Search and a visible column count.
+Search and Remove Module share a row. Select a slope to see its name and all three actions underneath. The top bar arrows adjust sidebar width, while minus and plus change the grid density. Hover for the current values.
+
+[![Selected slope with horizontal flip, vertical flip and variant buttons above the four-column grid](docs/images/selection.jpg)](docs/images/selection.jpg)
 
 | Action | Mouse | Default keys |
 | --- | --- | --- |
 | Narrow or widen the sidebar | Top bar **‹** and **›** | Page Down / Page Up |
 | Change column count | Top bar **−** and **+** | — |
 | Find a part | Search | Enter |
+| Toggle removal | Remove Module | K |
 | Flip horizontally or vertically | Arrow buttons below Search | X / C |
 | Cycle variants | Variant button below Search | N |
 
@@ -46,7 +49,9 @@ Width starts at 35% and changes in one percentage point steps between 25% and 50
 
 The launcher loads a Java agent that changes editor classes in memory. It leaves the installed game files untouched. This is a separate launcher, so subscribing to Workshop content or pressing Play in Steam alone will not enable the grid.
 
-Game updates can disable individual features. If the editor looks wrong, restart normally through Steam. To check startup without opening the editor, run `.\Play.cmd -Check` in PowerShell. When [filing an issue](https://github.com/pietralbi/airships-module-grid/issues/new), include the game version, display resolution, UI scale, active mods and steps to reproduce. A screenshot helps with layout bugs.
+The launcher checks the game configuration, Java runtime and classpath files. An unfamiliar Steam build triggers a warning. Before applying changes, the agent checks the SHA-256 hashes of all three editor classes it modifies. If any are missing or changed, the modded launch stops. Use Steam for the original editor while waiting for an update. These checks cannot detect every change elsewhere in the game.
+
+If the editor looks wrong, restart normally through Steam. To check startup without opening the editor, run `.\Play.cmd -Check` in PowerShell. When [filing an issue](https://github.com/pietralbi/airships-module-grid/issues/new), include the game version, display resolution, UI scale, active mods and steps to reproduce. A screenshot helps with layout bugs.
 
 ## Build from source
 
@@ -57,6 +62,6 @@ Use JDK 21, PowerShell and a local Steam installation. Set `JAVA_HOME` to the JD
 .\scripts\preview.ps1
 ```
 
-Both scripts accept `-Game` for custom install paths. The build verifies the transformed classes, checks sprite layouts and tests preference restoration. Run `.\scripts\package.ps1` to build a Windows ZIP under `.local`. See [implementation notes](docs/architecture.md) for the version checks and editor hooks.
+Both scripts accept `-Game` for custom install paths. The build verifies the transformed classes, checks sprite layouts and tests preference restoration. Run `.\scripts\package.ps1` to build a Windows ZIP under `.local`. After packaging, run `.\tests\Launcher.ps1` to test library discovery and rejection of missing or changed editor classes. See [implementation notes](docs/architecture.md) for the version checks and editor hooks.
 
 This is an independent fan project by [pietralbi](https://github.com/pietralbi). Airships: Conquer the Skies and its artwork belong to their respective owners. The release includes only the mod and its launcher files.

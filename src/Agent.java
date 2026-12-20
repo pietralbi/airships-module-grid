@@ -11,7 +11,29 @@ public final class Agent implements ClassFileTransformer {
     static final String MODE_HASH = "677dc88ac0fb25c453f4032559014a3f14b6f104d23837fca78036008c7e1efd";
     static final String HASH = "c75b2dc096b6b8db540fef9f8e4ce786f7b9ad789516b1072120005903efc988";
     public static void premain(String args, Instrumentation inst) {
+        // Check the entire patch set before registering any transformation.
+        try {
+            verify(TARGET,HASH);
+            verify(MODE,MODE_HASH);
+            verify(PKG+"EditInfoPanel",INFO_HASH);
+        } catch (Exception e) {
+            System.err.println("Module Grid compatibility check failed: "+e.getMessage());
+            System.exit(42);
+            return;
+        }
+        System.out.println("All three editor classes match the supported build.");
         inst.addTransformer(new Agent());
+    }
+
+    private static void verify(String name,String expected) throws Exception {
+        try (InputStream in=ClassLoader.getSystemResourceAsStream(name+".class")) {
+            if (in==null) throw new IOException("Missing "+name);
+            MessageDigest hash=MessageDigest.getInstance("SHA-256");
+            byte[] buf=new byte[8192];
+            for (int n;(n=in.read(buf))!=-1;) hash.update(buf,0,n);
+            if (!new BigInteger(1,hash.digest()).equals(new BigInteger(expected,16)))
+                throw new IOException("Unsupported version of "+name);
+        }
     }
 
     public byte[] transform(ClassLoader loader, String name, Class<?> type,

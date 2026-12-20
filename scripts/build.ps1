@@ -1,6 +1,9 @@
-param([string]$Game = 'C:\Program Files (x86)\Steam\steamapps\common\Airships Conquer the Skies',
+param([string]$Game,
       [string]$Jdk = $env:JAVA_HOME, [switch]$Staged)
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot\steam.ps1"
+$Game = Find-AirshipsGame -Game $Game
+Write-Host "Airships folder: $Game"
 Push-Location "$PSScriptRoot\.."
 try {
     if (!$Jdk) { $Jdk = 'C:\Program Files\Wolfram Research\Wolfram\14.2\SystemFiles\Java\Windows-x86-64' }
