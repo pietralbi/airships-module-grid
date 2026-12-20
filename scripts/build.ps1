@@ -6,11 +6,12 @@ try {
     if (!$Jdk) { $Jdk = 'C:\Program Files\Wolfram Research\Wolfram\14.2\SystemFiles\Java\Windows-x86-64' }
     $jar = if ($Staged) { ".local/staged.jar" } else { ".local/grid.jar" }
     $cp = "$Game\asplit-A.zip;$Game\asplit-B.zip;$Game\lib\*"
-    New-Item -ItemType Directory -Force .local/classes | Out-Null
-    & "$Jdk\bin\javac.exe" --release 8 -Xlint:-options -cp $cp -d .local/classes src/Agent.java src/Grid.java src/Options.java
+    # Never include obsolete inner classes left by previous builds.
+    $classes = (New-Item -ItemType Directory -Force ".local/classes/$([guid]::NewGuid())").FullName
+    & "$Jdk\bin\javac.exe" --release 8 -Xlint:-options -cp $cp -d $classes src/Agent.java src/Grid.java src/Options.java
     if ($LASTEXITCODE) { throw 'Compile failed' }
     Set-Content .local/manifest "Premain-Class: Agent`r`n" -Encoding ascii
-    & "$Jdk\bin\jar.exe" cfm $jar .local/manifest -C .local/classes .
+    & "$Jdk\bin\jar.exe" cfm $jar .local/manifest -C $classes .
     if ($LASTEXITCODE) { throw 'Packaging failed' }
     & "$Jdk\bin\javac.exe" --release 8 -Xlint:-options -cp "$jar;$cp" -d .local tests/Smoke.java tests/SteamCheck.java
     if ($LASTEXITCODE) { throw 'Test compile failed' }

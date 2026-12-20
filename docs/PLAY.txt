@@ -1,0 +1,19 @@
+Airships Module Grid v0.1.0-beta.1 | Unofficial Windows preview
+Tested on Airships: Conquer the Skies, Steam build 25532066.
+
+Extract the whole ZIP to a writable folder. Keep the .local folder.
+Close the game, start Steam and double-click Play.cmd.
+The launcher uses the game's own Java runtime. No JDK is required.
+For another Steam library, run this from PowerShell in the extracted folder:
+.\Play.cmd -Game "D:\SteamLibrary\steamapps\common\Airships Conquer the Skies"
+If Windows blocks a downloaded script, review its contents and your local
+script policy before running it.
+
+Use the top bar arrows or Page Down / Page Up for sidebar width.
+Use minus and plus for columns. Hover over tiles for names.
+Select a module to see applicable flip and variant buttons beside Search.
+
+The Java agent changes editor classes in memory. A game update may disable
+some or all features. If the editor misbehaves, exit and start normally
+through Steam. To remove the mod, delete the extracted folder. This also
+removes its settings in .local\selector.properties.

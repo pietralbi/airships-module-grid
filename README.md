@@ -1,6 +1,14 @@
 # Airships module grid preview
 
-Experimental Java agent for Steam build 25532066. See [architecture and next steps](docs/architecture.md).
+Unofficial Windows editor extension for Airships: Conquer the Skies, tested on Steam build 25532066. Browse modules in an adjustable grid with larger previews and controls for the selected part. The Java agent changes the editor in memory. Game updates may affect compatibility.
+
+## Play
+
+Extract the Windows release ZIP, close Airships, start Steam and run `Play.cmd`. The launcher uses the game's Java runtime. Start normally through Steam to play without the mod. See [player instructions](docs/PLAY.txt) for other Steam libraries and removal.
+
+## Build from source
+
+See [architecture and next steps](docs/architecture.md). To package a Windows beta, run `./scripts/package.ps1`. It builds and tests the agent and writes a ZIP under `.local`. Extract it and run `.\Play.cmd -Check` to verify Steam initialization, then test the editor before publishing.
 
 From PowerShell in this checkout, run the following with the game closed and Steam running.
 
