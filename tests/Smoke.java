@@ -7,7 +7,7 @@ public class Smoke {
         panel.getDeclaredMethods();
         Class.forName("com.zarkonnen.airships.EditMode$1", false, loader).getDeclaredMethods();
         if (!Boolean.getBoolean("airships.grid.labelsReady")) throw new AssertionError("Missing label guard");
-        Grid.class.getMethod("fit", MyDraw.class, String.class, int.class);
+        Grid.class.getMethod("fit", MyDraw.class, String.class, int.class, boolean.class);
         for (String name : new String[]{"", "A", "ABC", "Long module name", "\ud83d\ude80abcde"}) {
             for (int budget=-10; budget<=30; budget++) {
                 String label = Grid.fitLabel(name, budget, String::length);

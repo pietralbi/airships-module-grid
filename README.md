@@ -11,4 +11,6 @@ From PowerShell in this checkout, run the following with the game closed and Ste
 
 The build uses JAVA_HOME or the locally discovered Wolfram JDK 21. Pass -Jdk with a JDK 21 root to override. Both scripts accept -Game with the game directory. Keep the checkout in place during the preview. The jar in .local contains only project classes.
 
-The preview runs the bundled JVM using Airships.json and passes SteamAppId and SteamGameId only to the child process. Run `./scripts/preview.ps1 -Check` to test Steam initialization and palette loading without opening the game. Exit and start normally through Steam to restore the stock UI. Live grid behavior is unverified. Use standalone design mode first. Narrow cells may crowd text and action buttons. No game files need editing.
+The preview runs the bundled JVM using Airships.json and passes SteamAppId and SteamGameId only to the child process. Run `./scripts/preview.ps1 -Check` to test Steam initialization and palette loading without opening the game. Exit and start normally through Steam to restore the stock UI. No game files need editing.
+
+The grid reserves the top of each tile for artwork and native controls. Prices align right below them. Names wrap to two lines and exceptionally long labels end in an ellipsis. Column count depends on available width and UI scale. The standalone Airship Editor was tested at 1920 × 1080 with two columns.

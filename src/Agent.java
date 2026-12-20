@@ -29,11 +29,21 @@ public final class Agent implements ClassFileTransformer {
             int base = labels ? 1248 : 840;
             int ref = base + 5;
             if (labels) {
-                // draw offsets 1576..1591: fit(d, name, budget) -> local 15.
+                // EditMode$1.draw. Keep instruction boundaries at all branch targets.
+                int draw = 27265 - 1576;
                 // Leave zero for the existing ifle to skip unsafe substring logic.
-                byte[] code = {44,25,15,21,18,(byte)184,(byte)(ref>>8),(byte)ref,
-                               58,15,0,0,0,0,0,3};
-                System.arraycopy(code,0,b,27265,code.length);
+                byte[] code = {44,25,15,21,18,21,8,(byte)184,(byte)(ref>>8),(byte)ref,
+                               58,15,0,0,0,3};
+                System.arraycopy(code,0,b,draw+1576,code.length);
+                // Pass the native price to the caption renderer before text measurement.
+                replace(b, draw+1542, draw+1556, 25,17,184,4,233,58,17,21,5,16,64,100);
+                // Width budget for non-grid labels is conservative. Grid buttons
+                // align to the right instead of leaving space for a $1000 string.
+                replace(b, draw+2060, draw+2073, 44,184,4,237);
+                // Extend the native click rectangle and both tooltip branches.
+                replace(b,draw+1239,draw+1247,184,4,241,96);
+                replace(b,draw+1886,draw+1892,184,4,241);
+                replace(b,draw+1981,draw+1987,184,4,241);
             } else for (int site : new int[]{15850, 15898}) {
                 b[site] = (byte)184; // invokestatic
                 b[site+1] = (byte)(ref>>8);
@@ -42,18 +52,23 @@ public final class Agent implements ClassFileTransformer {
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
             DataOutputStream out = new DataOutputStream(buf);
             out.write(b, 0, 8);
-            out.writeShort(base+6);
+            out.writeShort(base+(labels ? 18 : 6));
             int end = labels ? 18811 : 13111;
             out.write(b, 10, end-10);
             out.writeByte(1); out.writeUTF(PKG + "Grid");
             out.writeByte(7); out.writeShort(base);
             out.writeByte(1); out.writeUTF(labels ? "fit" : "render");
             out.writeByte(1); out.writeUTF(labels ?
-                "(L"+PKG+"MyDraw;Ljava/lang/String;I)Ljava/lang/String;" :
+                "(L"+PKG+"MyDraw;Ljava/lang/String;IZ)Ljava/lang/String;" :
                 "(L"+PKG+"ScrollBar;L"+PKG+
                 "MyDraw;IIIILjava/util/List;L"+PKG+"ScrollBar$ScrollElementAdapter;)V");
             out.writeByte(12); out.writeShort(base+2); out.writeShort(base+3);
             out.writeByte(10); out.writeShort(base+1); out.writeShort(base+4);
+            if (labels) {
+                method(out,1254,"price","(Ljava/lang/String;)Ljava/lang/String;");
+                method(out,1258,"buttonInset","(L"+PKG+"MyDraw;)I");
+                method(out,1262,"extent","(I)I");
+            }
             out.write(b, end, b.length-end);
             if (labels) System.setProperty("airships.grid.labelsReady","true");
             System.err.println(labels ? "Grid label guard installed" : "Grid palette transformed");
@@ -62,5 +77,17 @@ public final class Agent implements ClassFileTransformer {
             e.printStackTrace();
             return null;
         }
+    }
+    private static void replace(byte[] b, int start, int end, int... code) {
+        if (code.length > end-start) throw new IllegalArgumentException();
+        java.util.Arrays.fill(b,start,end,(byte)0);
+        for (int v : code) b[start++] = (byte)v;
+    }
+
+    private static void method(DataOutputStream out, int index, String name, String desc) throws IOException {
+        out.writeByte(1); out.writeUTF(name);
+        out.writeByte(1); out.writeUTF(desc);
+        out.writeByte(12); out.writeShort(index); out.writeShort(index+1);
+        out.writeByte(10); out.writeShort(1249); out.writeShort(index+2);
     }
 }

@@ -20,8 +20,8 @@ Names below are in com.zarkonnen.airships unless indicated. Input and Hooks are 
 ## Prototype and implementation plan
 
 1. The agent redirects only the two calls in EditPalettePanel from asplit-A.zip. It checks the original class digest before using fixed offsets. Unknown palette bytes leave the class unchanged. Other dependencies can still change independently. Direct archive edits complicate Steam updates and rollback. Shipping a replacement class would include game code. A runtime agent keeps all changes in memory.
-2. Grid wraps contiguous module entries in rows, uses 120 logical pixels as a provisional minimum width, doubles it for LARGE and delegates each cell to the original renderer. Row height follows the tallest member. Headers retain full width. Other modes and narrow panels use the original path. This tests integration feasibility. Uniform tile heights, reliable text fitting and per-cell clipping remain open.
-3. Next inspect native draw coordinates in a live editor. Bound labels and action buttons, reserve space for locked indicators, fit sprites within a common height and verify hover and selected backgrounds. Constrain hit regions to the intersection of cell and viewport. Check keyboard navigation against the original flat order. Profile list allocations before caching. For public builds replace fixed offsets with descriptor-based ASM matching and verify supporting class versions.
+2. Grid packs consecutive modules into columns with a 220-pixel minimum scaled by GUI size. It also budgets for four controls, artwork and a gutter. Headers retain full width. The agent checks EditMode$1 separately and redirects its price and name into the active tile. Grid draws the measured caption below the native sprite and right-aligned buttons. Click and tooltip bounds use the tile height. Rows reserve one or two lines, with ellipsis for overflow.
+3. Check additional GUI scales, locked indicators and keyboard navigation. Profile row measurement before caching. Replace build-specific offsets with descriptor-based ASM matching before public release.
 
 ## Verification
 
