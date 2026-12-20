@@ -11,7 +11,7 @@ script policy before running it.
 
 Use the top bar arrows or Page Down / Page Up for sidebar width.
 Use minus and plus for columns. Hover over tiles for names.
-Select a module to see applicable flip and variant buttons beside Search.
+Select a module to see applicable flip and variant buttons below Search.
 
 The Java agent changes editor classes in memory. A game update may disable
 some or all features. If the editor misbehaves, exit and start normally

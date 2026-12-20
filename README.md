@@ -10,7 +10,7 @@ Browse ship parts by shape and price in **Airships: Conquer the Skies**. This un
 | --- | --- |
 | [![Original editor with Resources expanded and one module per row](docs/images/original.png)](docs/images/original.png) | [![Modified editor showing Command and Crew and Lift modules in four columns with prices](docs/images/grid.jpg)](docs/images/grid.jpg) |
 
-Open either screenshot for a full-size view. The examples show different designs and categories. In the grid, each tile keeps the price in the upper right. Hover for the full name and stats. Select a part to see its available flip and variant buttons beside Search.
+Open either screenshot for a full-size view. The examples show different designs and categories. In the grid, each tile keeps the price in the upper right. Hover for the full name and stats. Select a part to see its available flip and variant buttons below Search.
 
 ## Play on Windows
 
@@ -30,15 +30,17 @@ If your Steam library is on another drive, open PowerShell in the extracted fold
 
 ## Controls
 
+In the current source build, Search and Remove Module share a row. The selected part uses the full row underneath. The beta 1 download and screenshot above show the earlier layout with the actions beside Search and a visible column count.
+
 | Action | Mouse | Default keys |
 | --- | --- | --- |
 | Narrow or widen the sidebar | Top bar **‹** and **›** | Page Down / Page Up |
-| Change column count | **−** and **+** beside Cols | — |
+| Change column count | Top bar **−** and **+** | — |
 | Find a part | Search | Enter |
-| Flip horizontally or vertically | Arrow buttons beside Search | X / C |
-| Cycle variants | Variant button beside Search | N |
+| Flip horizontally or vertically | Arrow buttons below Search | X / C |
+| Cycle variants | Variant button below Search | N |
 
-Width starts at 35% and changes in one percentage point steps between 25% and 50%, subject to the game's minimum width. Choose 1–8 columns independently. If space is tight, the grid temporarily shows fewer columns. Hover over the count to see how many fit. Both preferences are saved automatically.
+Width starts at 35% and changes in one percentage point steps between 25% and 50%, subject to the game's minimum width. Choose 1–8 columns independently. If space is tight, the grid temporarily shows fewer columns. Hover over either column button to see how many fit. Both preferences are saved automatically.
 
 ## Compatibility and support
 

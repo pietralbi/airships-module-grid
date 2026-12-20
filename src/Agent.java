@@ -66,8 +66,9 @@ public final class Agent implements ClassFileTransformer {
             } else {
                 // Preserve SPACE handling and read resize events once per editor tick.
                 replace(b,17468,17475,184,3,81);
-                // Only the Search toggle shares its row with the module controls.
+                // Share Search and Remove, then use the old Remove row for selection.
                 replace(b,15379,15382,184,3,85);
+                replace(b,15607,15610,184,3,89);
                 for (int site : new int[]{15850, 15898}) {
                 b[site] = (byte)184; // invokestatic
                 b[site+1] = (byte)(ref>>8);
@@ -77,7 +78,7 @@ public final class Agent implements ClassFileTransformer {
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
             DataOutputStream out = new DataOutputStream(buf);
             out.write(b, 0, 8);
-            out.writeShort(base+(labels ? 34 : info ? 6 : 14));
+            out.writeShort(base+(labels ? 34 : info ? 6 : 18));
             int end = info ? 5720 : labels ? 18811 : 13111;
             out.write(b, 10, end-10);
             out.writeByte(1); out.writeUTF(PKG + "Grid");
@@ -92,6 +93,7 @@ public final class Agent implements ClassFileTransformer {
             if (!info && !labels) {
                 method(out,846,"editorKeys","(Lcom/zarkonnen/catengine/Input;)Z");
                 method(out,850,"search","(L"+PKG+"MyDraw;IIILjava/lang/String;Ljava/lang/String;L"+PKG+"InputRunnable;ZZ)V");
+                method(out,854,"removeRow","(L"+PKG+"EditMode;L"+PKG+"MyDraw;IIIL"+PKG+"UniScreen;L"+PKG+"EditPalettePanel;)V");
             } else if (labels) {
                 method(out,1254,"price","(Ljava/lang/String;)Ljava/lang/String;");
                 String predicate="(Ljava/lang/Object;Ljava/lang/Object;)Z";

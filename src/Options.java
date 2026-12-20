@@ -1,10 +1,7 @@
 package com.zarkonnen.airships;
 
-import com.zarkonnen.catengine.Hook;
 import com.zarkonnen.catengine.Input;
 import com.zarkonnen.catengine.Img;
-import com.zarkonnen.catengine.util.Pt;
-import com.zarkonnen.catengine.util.Clr;
 import java.io.*;
 import java.nio.file.*;
 import java.lang.reflect.*;
@@ -13,7 +10,6 @@ import java.util.Properties;
 final class Options {
     static int columns=4;
     private static final String file=System.getProperty("airships.grid.file");
-    private static final Clr GOLD=new Clr(238,213,132), BACK=new Clr(103,80,54);
     static int width() {
         Properties p=new Properties();
         if (file!=null && Files.exists(Paths.get(file))) {
@@ -71,74 +67,66 @@ final class Options {
         catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
 
-    static void button(MyDraw d,int x,int y,int w,int h,String text,String tip,Runnable click) {
-        d.rect(BACK,x,y,w,h);
-        d.rect(GOLD,x,y+h-2,w,2);
-        Pt size=d.textSize(text,AGame.FOUNT);
-        d.text(text,AGame.FOUNT,x+(int)(w-size.x)/2,y+(int)(h-size.y)/2);
-        d.tooltip(x,y,w,h,tip);
-        if (click!=null) d.hook(x,y,w,h,new Hook(Hook.Type.MOUSE_1_CLICKED) {
-            public void run(Input input,Pt pt,Type type) { click.run(); }
-        });
-    }
+    // Use the game's own toolbar layout, input handlers and UI atlas.
+    private static final class LayoutButton extends UniScreen.Button {
+        private final Img glyph;
+        private final boolean width;
+        private final int step;
 
-    // Reserve a single native toolbar slot so the group scrolls as a unit.
-    private static final class LayoutButtons extends UniScreen.Button {
-        String spacer="";
-        int actual, measuredHeight;
+        LayoutButton(Img glyph,boolean width,int step) {
+            this.glyph=glyph;
+            this.width=width;
+            this.step=step;
+        }
         public boolean visible(UniScreen screen) { return screen.intent instanceof EditShipIntent; }
-        public String text(UniScreen screen) { return spacer; }
-        public boolean enabled(UniScreen screen) { return false; }
-        public void click(Input input,UniScreen screen) {}
-        public void renderExtra(UniScreen screen,MyDraw d,int x,int y,int w,int h) {
-            int pad=MyDraw.BUTTON_SPACING/2;
-            int key=h*3/4;
-            int title=w-4*key-5*pad;
-            d.rect(BACK,x,y,w,h);
-            button(d,x,y,key,h,"<","Narrow sidebar (Page Down)",()->Grid.changeWidth(-1));
-            button(d,x+key+pad,y,key,h,">","Widen sidebar (Page Up)",()->Grid.changeWidth(1));
-            int minus=x+2*key+3*pad;
-            button(d,minus,y,key,h,"-","Fewer columns",()->{ columns=Math.max(1,columns-1);save(); });
-            button(d,minus+key+pad,y,title,h,"Cols "+columns,"Columns: "+columns+" requested, "+actual+" fit",null);
-            button(d,x+w-key,y,key,h,"+","More columns",()->{ columns=Math.min(8,columns+1);save(); });
+        public Img icon(UniScreen screen) { return glyph; }
+        public String text(UniScreen screen) { return tooltip(screen); }
+        public String tooltip(UniScreen screen) {
+            if (width) return (step<0?"Narrow sidebar (Page Down)":"Widen sidebar (Page Up)")+"  "+Grid.percent+"%";
+            String count=actual==columns ? ""+columns : actual+" of "+columns+" fit";
+            return (step<0?"Fewer columns":"More columns")+"  ("+count+")";
+        }
+        public boolean enabled(UniScreen screen) {
+            if (width) return step<0 ? Grid.percent>25 : Grid.percent<50;
+            return step<0 ? columns>1 : columns<8;
+        }
+        public void click(Input input,UniScreen screen) {
+            if (!enabled(screen)) return;
+            if (width) Grid.changeWidth(step);
+            else { columns+=step; save(); }
         }
     }
 
-    private static void install(UniScreen screen,MyDraw d,int actual) {
-        LayoutButtons group=null;
-        for (UniScreen.Button b:screen.buttons) if (b instanceof LayoutButtons) { group=(LayoutButtons)b; break; }
-        if (group==null) { group=new LayoutButtons(); screen.buttons.add(group); }
-        group.actual=actual;
-        if (group.measuredHeight==MyDraw.BUTTON_H) return;
-        group.measuredHeight=MyDraw.BUTTON_H;
-        int target=4*(MyDraw.BUTTON_H*3/4)+5*(MyDraw.BUTTON_SPACING/2)
-            +(int)Math.ceil(d.textSize("Cols 8",AGame.FOUNT).x)+5;
-        String spaces="";
-        while (spaces.length()<64 && d.textSize(spaces,AGame.BIG_FOUNT).x+MyDraw.BUTTON_EXTRA_W<target)
-            spaces+=" ";
-        group.spacer=spaces;
+    private static int actual;
+    private static void install(UniScreen screen) {
+        for (UniScreen.Button b:screen.buttons) if (b instanceof LayoutButton) return;
+        // The toolbar packs from right to left. Use the fleet editor's + and -.
+        screen.buttons.add(new LayoutButton(new Img("ui",272,512,16,16,false),false,1));
+        screen.buttons.add(new LayoutButton(new Img("ui",256,512,16,16,false),false,-1));
+        screen.buttons.add(new LayoutButton(UniScreen.RIGHT_ARROW,true,1));
+        screen.buttons.add(new LayoutButton(UniScreen.LEFT_ARROW,true,-1));
     }
 
     static boolean search(MyDraw d,int x,int y,int w,String label,String key,
                           InputRunnable click,boolean on,boolean enabled) {
-        int h=MyDraw.ICON_BUTTON_SZ;
         int scale=AirshipGame.instance.currentGUIScale==GUIScale.LARGE ? 2 : 1;
         int available=w-ScrollBar.SCROLL_BAR_W-2*MyDraw.PANEL_INSET;
-        int actual=Grid.columns(available,6*scale,scale,(int)Math.ceil(d.textSize("$9999",AGame.FOUNT).x));
-        int buttonWidth=Math.min(w-3*h-24,w/2);
+        actual=Grid.columns(available,6*scale,scale,(int)Math.ceil(d.textSize("$9999",AGame.FOUNT).x));
+        int buttonWidth=(w-MyDraw.BUTTON_SPACING)/2;
         try {
-            install((UniScreen)us.get(click),d,actual);
-            if (((EditShipIntent)intent.get(click)).mode!=EditMode.MODULES || buttonWidth<112*scale) {
+            UniScreen screen=(UniScreen)us.get(click);
+            install(screen);
+            if (((EditShipIntent)intent.get(click)).mode!=EditMode.MODULES || buttonWidth<150*scale) {
                 d.toggle(x,y,w,label,key,click,on,enabled);
                 return false;
             }
+            d.toggle(x,y,buttonWidth,label,key,click,on,enabled);
+            EditMode.MODULES.drawRemove(d,x+w-buttonWidth,y,buttonWidth,screen,(EditPalettePanel)panel.get(click));
+            return true;
         } catch (IllegalAccessException ex) { throw new IllegalStateException(ex); }
-        d.toggle(x,y,buttonWidth,label,key,click,on,enabled);
-        draw(d,x+buttonWidth+5,y,w-buttonWidth-5,h,click);
-        return true;
     }
 
-    private static void draw(MyDraw d,int x,int y,int w,int h,Object sample) {
+    static void draw(MyDraw d,int x,int y,int w,int h,Object sample) {
         int pad=4;
 
         int right=x+w;

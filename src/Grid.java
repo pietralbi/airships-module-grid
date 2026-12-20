@@ -53,17 +53,24 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
         this.nativeRows = nativeRows;
     }
 
-    private static boolean sharedRow;
+    private static InputRunnable moduleSearch;
 
     public static void search(MyDraw d,int x,int y,int w,String label,String key,
                               InputRunnable click,boolean on,boolean enabled) {
-        sharedRow=Options.search(d,x,y,w,label,key,click,on,enabled);
+        moduleSearch=Options.search(d,x,y,w,label,key,click,on,enabled) ? click : null;
+    }
+
+    public static void removeRow(EditMode mode,MyDraw d,int x,int y,int w,UniScreen screen,EditPalettePanel panel) {
+        if (mode==EditMode.MODULES && moduleSearch!=null && !(screen.intent instanceof ChallengeEditShipIntent))
+            Options.draw(d,x,y,w,MyDraw.ICON_BUTTON_SZ,moduleSearch);
+        else
+            mode.drawRemove(d,x,y,w,screen,panel);
     }
 
     public static void render(ScrollBar bar, MyDraw d, int x, int y, int w, int h,
                               List<Object> items, ScrollBar.ScrollElementAdapter<Object> mode) {
-        boolean hasToolbar=sharedRow;
-        sharedRow=false;
+        boolean hasToolbar=moduleSearch!=null;
+        moduleSearch=null;
         if (hasToolbar && mode == EditMode.MODULES && items != null) {
             int scale = AirshipGame.instance.currentGUIScale == GUIScale.LARGE ? 2 : 1;
             int gap = 6*scale;
