@@ -16,7 +16,7 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
         if (mode == EditMode.MODULES && items != null) {
             int scale = AirshipGame.instance.currentGUIScale == GUIScale.LARGE ? 2 : 1;
             int count = (w - ScrollBar.SCROLL_BAR_W - 2*MyDraw.PANEL_INSET)/(120*scale);
-            if (count > 1 && PAYLOAD != null) {
+            if (count > 1 && PAYLOAD != null && Boolean.getBoolean("airships.grid.labelsReady")) {
                 Grid grid = new Grid(count, mode);
                 List<List<Object>> rows = pack(items, count, Grid::module);
                 bar.draw(d, x, y, w, h, rows, grid);
@@ -24,6 +24,22 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
             }
         }
         bar.draw(d, x, y, w, h, items, mode);
+    }
+
+    public static String fit(MyDraw d, String name, int budget) {
+        return fitLabel(name, budget, s -> d.textSize(s, AGame.FOUNT).x);
+    }
+
+    static String fitLabel(String name, int budget, java.util.function.ToDoubleFunction<String> width) {
+        if (budget <= 0 || name.isEmpty()) return "";
+        if (width.applyAsDouble(name) <= budget) return name;
+        if (width.applyAsDouble("...") > budget) return "";
+        for (int end = name.length(); end > 0;) {
+            end = name.offsetByCodePoints(end, -1);
+            String candidate = name.substring(0, end) + "...";
+            if (width.applyAsDouble(candidate) <= budget) return candidate;
+        }
+        return "";
     }
 
     private static final java.lang.reflect.Field PAYLOAD = payload();

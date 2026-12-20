@@ -5,6 +5,17 @@ public class Smoke {
         ClassLoader loader = Smoke.class.getClassLoader();
         Class<?> panel = Class.forName("com.zarkonnen.airships.EditPalettePanel", false, loader);
         panel.getDeclaredMethods();
+        Class.forName("com.zarkonnen.airships.EditMode$1", false, loader).getDeclaredMethods();
+        if (!Boolean.getBoolean("airships.grid.labelsReady")) throw new AssertionError("Missing label guard");
+        Grid.class.getMethod("fit", MyDraw.class, String.class, int.class);
+        for (String name : new String[]{"", "A", "ABC", "Long module name", "\ud83d\ude80abcde"}) {
+            for (int budget=-10; budget<=30; budget++) {
+                String label = Grid.fitLabel(name, budget, String::length);
+                if (label.length() > Math.max(0,budget) || (budget>=name.length() && !label.equals(name)))
+                    throw new AssertionError(label);
+            }
+        }
+        if (!Grid.fitLabel("Ammo store", 6, String::length).equals("Amm...")) throw new AssertionError();
         Grid.class.getMethod("render", ScrollBar.class, MyDraw.class, int.class, int.class,
             int.class, int.class, List.class, ScrollBar.ScrollElementAdapter.class);
         List<Object> items = Arrays.asList("A",1,2,3,"B",4,"C","D");
