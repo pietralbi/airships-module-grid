@@ -1,9 +1,23 @@
-param([string]$Game = 'C:\Program Files (x86)\Steam\steamapps\common\Airships Conquer the Skies')
+param([string]$Game = 'C:\Program Files (x86)\Steam\steamapps\common\Airships Conquer the Skies',
+      [switch]$Check)
 $ErrorActionPreference = 'Stop'
 $jar = (Resolve-Path "$PSScriptRoot\..\.local\grid.jar").Path
 $start = New-Object System.Diagnostics.ProcessStartInfo
-$start.FileName = Join-Path $Game 'Airships.exe'
+$config = Get-Content -Raw -LiteralPath (Join-Path $Game 'Airships.json') | ConvertFrom-Json
+$start.FileName = Join-Path $Game "$($config.jrePath)\bin\java.exe"
 $start.WorkingDirectory = $Game
 $start.UseShellExecute = $false
-$start.EnvironmentVariables['JAVA_TOOL_OPTIONS'] = "$env:JAVA_TOOL_OPTIONS `"-javaagent:$jar`""
-[System.Diagnostics.Process]::Start($start) | Out-Null
+$start.EnvironmentVariables['SteamAppId'] = '342560'
+$start.EnvironmentVariables['SteamGameId'] = '342560'
+$classpath = $config.classPath -join ';'
+$main = $config.mainClass
+if ($Check) {
+    $classpath += ";$(Split-Path $jar)"
+    $main = 'SteamCheck'
+}
+$start.Arguments = "$($config.vmArgs -join ' ') `"-javaagent:$jar`" -cp `"$classpath`" $main"
+$process = [System.Diagnostics.Process]::Start($start)
+if ($Check -or $process.WaitForExit(5000)) {
+    $process.WaitForExit()
+    if ($process.ExitCode) { throw "Preview failed (exit $($process.ExitCode)). Check that Steam is signed in and running." }
+}

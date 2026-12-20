@@ -11,7 +11,7 @@ try {
     Set-Content .local/manifest "Premain-Class: Agent`r`n" -Encoding ascii
     & "$Jdk\bin\jar.exe" cfm .local/grid.jar .local/manifest -C .local/classes .
     if ($LASTEXITCODE) { throw 'Packaging failed' }
-    & "$Jdk\bin\javac.exe" --release 8 -Xlint:-options -cp ".local/grid.jar;$cp" -d .local tests/Smoke.java
+    & "$Jdk\bin\javac.exe" --release 8 -Xlint:-options -cp ".local/grid.jar;$cp" -d .local tests/Smoke.java tests/SteamCheck.java
     if ($LASTEXITCODE) { throw 'Test compile failed' }
     & "$Game\jre\bin\java.exe" -Xverify:all -javaagent:.local/grid.jar -cp ".local;$cp" com.zarkonnen.airships.Smoke
     if ($LASTEXITCODE) { throw 'Verification failed' }
