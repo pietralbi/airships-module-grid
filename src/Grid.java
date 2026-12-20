@@ -22,14 +22,12 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
     private static boolean resizing;
 
     public static boolean editorKeys(Input input) {
-        Options.track(input);
-        resize(100,input.keyPressed("PRIOR") ? 5 : input.keyPressed("NEXT") ? -5 : 0);
+        resize(100,input.keyPressed("PRIOR") ? 1 : input.keyPressed("NEXT") ? -1 : 0);
         return input.keyDown("SPACE");
     }
 
     public static int panelWidth(int screenWidth) {
         int scale=AirshipGame.instance.currentGUIScale==GUIScale.LARGE ? 2 : 1;
-        Options.screen=screenWidth;
         int controls=2*MyDraw.ICON_BUTTON_SZ+MyDraw.BUTTON_SPACING;
         return Math.max(screenWidth*percent/100,minimumPanel(scale,controls));
     }
@@ -39,11 +37,13 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
         return Math.max(320,128*scale+controls);
     }
 
+    static void changeWidth(int step) {
+        percent=Math.max(25,Math.min(50,percent+step));
+        Options.save();
+    }
+
     static int resize(int screenWidth,int step) {
-        if (!resizing && step!=0) {
-            percent=Math.max(25,Math.min(50,percent+step));
-            Options.save();
-        }
+        if (!resizing && step!=0) changeWidth(step);
         resizing=step!=0;
         return screenWidth*percent/100;
     }
@@ -53,9 +53,34 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
         this.nativeRows = nativeRows;
     }
 
+    private static boolean sharedRow;
+
+    public static void modeTab(MyDraw d,int x,int y,int w,String label,String key,
+                               InputRunnable click,boolean on,boolean enabled) {
+        int h=MyDraw.ICON_BUTTON_SZ;
+        int inset=h+MyDraw.BUTTON_SPACING;
+        int top=y+(MyDraw.BUTTON_H-h)/2;
+        if (EditMode.MODULES.getName().equals(label)) {
+            Options.button(d,x+w-h,top,h,h,"<","Narrow sidebar (Page Down)",()->changeWidth(-1));
+            w-=inset;
+        } else if (EditMode.ARMOUR.getName().equals(label)) {
+            Options.button(d,x,top,h,h,">","Widen sidebar (Page Up)",()->changeWidth(1));
+            x+=inset;
+            w-=inset;
+        }
+        d.toggle(x,y,w,label,key,click,on,enabled);
+    }
+
+    public static void search(MyDraw d,int x,int y,int w,String label,String key,
+                              InputRunnable click,boolean on,boolean enabled) {
+        sharedRow=Options.search(d,x,y,w,label,key,click,on,enabled);
+    }
+
     public static void render(ScrollBar bar, MyDraw d, int x, int y, int w, int h,
                               List<Object> items, ScrollBar.ScrollElementAdapter<Object> mode) {
-        if (mode == EditMode.MODULES && items != null) {
+        boolean hasToolbar=sharedRow;
+        sharedRow=false;
+        if (hasToolbar && mode == EditMode.MODULES && items != null) {
             int scale = AirshipGame.instance.currentGUIScale == GUIScale.LARGE ? 2 : 1;
             int gap = 6*scale;
             int available = w - ScrollBar.SCROLL_BAR_W - 2*MyDraw.PANEL_INSET;
@@ -66,13 +91,7 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
                 grid.gap = gap;
                 grid.line = (int)Math.ceil(d.textSize("Ag", AGame.FOUNT).y)+2;
                 List<List<Object>> rows = pack(items, count, Grid::module);
-                int strip=MyDraw.ICON_BUTTON_SZ+8;
-                if (h>strip+MyDraw.ICON_BUTTON_SZ*2) {
-                    bar.draw(d, x, y+strip, w, h-strip, rows, grid);
-                    Options.draw(d,x,y,w,strip,count,items.isEmpty()?null:items.get(0));
-                } else {
-                    bar.draw(d,x,y,w,h,items,mode);
-                }
+                bar.draw(d,x,y,w,h,rows,grid);
                 return;
             }
         }

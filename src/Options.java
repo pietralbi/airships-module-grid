@@ -11,12 +11,9 @@ import java.lang.reflect.*;
 import java.util.Properties;
 
 final class Options {
-    static int columns=4, screen;
+    static int columns=4;
     private static final String file=System.getProperty("airships.grid.file");
     private static final Clr GOLD=new Clr(238,213,132), BACK=new Clr(103,80,54);
-    private static boolean dragging;
-    private static int startX,startWidth;
-
     static int width() {
         Properties p=new Properties();
         if (file!=null && Files.exists(Paths.get(file))) {
@@ -45,30 +42,20 @@ final class Options {
         } catch (IOException e) { System.err.println("Unable to save selector options: "+e); }
     }
 
-    static int dragWidth(int original,int delta,int width) {
-        return Math.max(25,Math.min(50,original+5*Math.round(20f*delta/Math.max(1,width))));
-    }
-
-    static void track(Input input) {
-        if (!dragging) return;
-        if (input.mouseDown()==null) {
-            dragging=false;
-            save();
-        } else {
-            Grid.percent=dragWidth(startWidth,(int)input.cursor().x-startX,screen);
-        }
-    }
-
     private static final Method[] predicates=new Method[3];
     private static final Constructor<?>[] actions=new Constructor<?>[3];
     private static Constructor<?> entry;
-    private static Field us,panel,ship;
+    private static Field us,panel,ship,intent;
     static {
         try {
             String prefix="com.zarkonnen.airships.EditMode$";
             Class<?> e=Class.forName(prefix+"Entry"), mode=Class.forName(prefix+"1",false,Options.class.getClassLoader());
             entry=e.getConstructor(Object.class,UniScreen.class,EditPalettePanel.class,Airship.class);
-            us=e.getField("us"); panel=e.getField("p"); ship=e.getField("ship");
+            Class<?> search=Class.forName("com.zarkonnen.airships.EditPalettePanel$2");
+            us=search.getDeclaredField("val$us");
+            panel=search.getDeclaredField("val$epp");
+            ship=search.getDeclaredField("val$ship");
+            intent=search.getDeclaredField("val$esi");
             String[] names={"canFlip","canFlipVertically","canVary"};
             for (int i=0;i<3;i++) {
                 predicates[i]=mode.getDeclaredMethod(names[i],e);
@@ -84,7 +71,7 @@ final class Options {
         catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
 
-    private static void button(MyDraw d,int x,int y,int w,int h,String text,String tip,Runnable click) {
+    static void button(MyDraw d,int x,int y,int w,int h,String text,String tip,Runnable click) {
         d.rect(BACK,x,y,w,h);
         d.rect(GOLD,x,y+h-2,w,2);
         Pt size=d.textSize(text,AGame.FOUNT);
@@ -95,15 +82,32 @@ final class Options {
         });
     }
 
-    static void draw(MyDraw d,int x,int y,int w,int strip,int actual,Object sample) {
-        int h=strip-8;
+    static boolean search(MyDraw d,int x,int y,int w,String label,String key,
+                          InputRunnable click,boolean on,boolean enabled) {
+        int h=MyDraw.ICON_BUTTON_SZ;
+        int scale=AirshipGame.instance.currentGUIScale==GUIScale.LARGE ? 2 : 1;
+        int available=w-ScrollBar.SCROLL_BAR_W-2*MyDraw.PANEL_INSET;
+        int count=Grid.columns(available,6*scale,scale,(int)Math.ceil(d.textSize("$9999",AGame.FOUNT).x));
+        int buttonWidth=Math.min(w-6*h-32,w/3);
+        try {
+            if (((EditShipIntent)intent.get(click)).mode!=EditMode.MODULES || buttonWidth<112*scale) {
+                d.toggle(x,y,w,label,key,click,on,enabled);
+                return false;
+            }
+        } catch (IllegalAccessException ex) { throw new IllegalStateException(ex); }
+        d.toggle(x,y,buttonWidth,label,key,click,on,enabled);
+        draw(d,x+buttonWidth+5,y,w-buttonWidth-5,h,count,click);
+        return true;
+    }
+
+    private static void draw(MyDraw d,int x,int y,int w,int h,int actual,Object sample) {
         int pad=4;
-        int grip=Math.min(w/4, (int)d.textSize("< 50% >",AGame.FOUNT).x+18);
-        int right=x+w-grip;
-        y+=2;
-        String title="Columns "+columns;
+
+        int right=x+w;
+        y+=(MyDraw.BUTTON_H-h)/2;
+        String title="Cols "+columns;
         int titleW=(int)Math.ceil(d.textSize(title,AGame.FOUNT).x)+10;
-        if (titleW+5*h+grip+32>w) {
+        if (titleW+5*h+42>w) {
             title=""+columns;
             titleW=h;
         }
@@ -113,15 +117,6 @@ final class Options {
         d.tooltip(mid,y,titleW,h,"Columns: "+columns+" requested, "+actual+" fit");
         button(d,mid+titleW,y,h,h,"+","More columns",()->{ columns=Math.min(8,columns+1);save(); });
         int left=mid+titleW+h+pad;
-        button(d,right,y,grip,h,"< "+Grid.percent+"% >","Drag to resize. Page Up widens, Page Down narrows.",null);
-        d.hook(right,y,grip,h,new Hook(Hook.Type.MOUSE_1_DOWN,Hook.Type.MOUSE_1_CLICKED) {
-            public void run(Input input,Pt pt,Type type) {
-                if (!dragging && type==Type.MOUSE_1_DOWN) {
-                    dragging=true; startX=(int)input.cursor().x; startWidth=Grid.percent;
-                }
-            }
-        });
-        if (sample==null) return;
         try {
             EditPalettePanel p=(EditPalettePanel)panel.get(sample);
             UniScreen screen=(UniScreen)us.get(sample);

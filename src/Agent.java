@@ -33,6 +33,14 @@ public final class Agent implements ClassFileTransformer {
             if (info) {
                 // Replace width * 0.30 only. Both native minimum checks remain.
                 replace(b,6352,6358,184,ref>>8,ref);
+                // EditInfoPanel.draw: use 5/4 line spacing for text, hover
+                // rectangles and challenge highlights, and for myHeight.
+                int draw=6352-497;
+                replace(b,draw+204,draw+206,0,0);
+                replace(b,draw+221,draw+225,8,104,7,108);
+                for (int site : new int[]{669,742,767,804,900,984,1072,1156,
+                                         1250,1321,1370,1415,1511,1619,1727,1835})
+                    replace(b,draw+site+3,draw+site+7,8,104,7,108);
             } else if (labels) {
                 // EditMode$1.draw. Keep instruction boundaries at all branch targets.
                 int draw = 27265 - 1576;
@@ -58,6 +66,9 @@ public final class Agent implements ClassFileTransformer {
             } else {
                 // Preserve SPACE handling and read resize events once per editor tick.
                 replace(b,17468,17475,184,3,81);
+                // Only the Search toggle shares its row with the module controls.
+                replace(b,15185,15188,184,3,89);
+                replace(b,15379,15382,184,3,85);
                 for (int site : new int[]{15850, 15898}) {
                 b[site] = (byte)184; // invokestatic
                 b[site+1] = (byte)(ref>>8);
@@ -67,7 +78,7 @@ public final class Agent implements ClassFileTransformer {
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
             DataOutputStream out = new DataOutputStream(buf);
             out.write(b, 0, 8);
-            out.writeShort(base+(labels ? 34 : info ? 6 : 10));
+            out.writeShort(base+(labels ? 34 : info ? 6 : 18));
             int end = info ? 5720 : labels ? 18811 : 13111;
             out.write(b, 10, end-10);
             out.writeByte(1); out.writeUTF(PKG + "Grid");
@@ -81,6 +92,8 @@ public final class Agent implements ClassFileTransformer {
             out.writeByte(10); out.writeShort(base+1); out.writeShort(base+4);
             if (!info && !labels) {
                 method(out,846,"editorKeys","(Lcom/zarkonnen/catengine/Input;)Z");
+                method(out,850,"search","(L"+PKG+"MyDraw;IIILjava/lang/String;Ljava/lang/String;L"+PKG+"InputRunnable;ZZ)V");
+                method(out,854,"modeTab","(L"+PKG+"MyDraw;IIILjava/lang/String;Ljava/lang/String;L"+PKG+"InputRunnable;ZZ)V");
             } else if (labels) {
                 method(out,1254,"price","(Ljava/lang/String;)Ljava/lang/String;");
                 String predicate="(Ljava/lang/Object;Ljava/lang/Object;)Z";
@@ -110,6 +123,6 @@ public final class Agent implements ClassFileTransformer {
         out.writeByte(1); out.writeUTF(name);
         out.writeByte(1); out.writeUTF(desc);
         out.writeByte(12); out.writeShort(index); out.writeShort(index+1);
-        out.writeByte(10); out.writeShort(index==846 ? 841 : 1249); out.writeShort(index+2);
+        out.writeByte(10); out.writeShort(index<1248 ? 841 : 1249); out.writeShort(index+2);
     }
 }

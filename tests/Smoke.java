@@ -5,29 +5,13 @@ public class Smoke {
         if (args.length>0) {
             if (args[0].equals("save")) {
                 Grid.percent=35;
-                Options.screen=1920;
                 Options.columns=6;
-                for (String name : new String[]{"startWidth","startX","dragging"}) {
-                    java.lang.reflect.Field field=Options.class.getDeclaredField(name);
-                    field.setAccessible(true);
-                    if (name.equals("dragging")) field.setBoolean(null,true);
-                    else field.setInt(null,name.equals("startWidth")?35:500);
-                }
-                boolean[] down={true};
-                Class<com.zarkonnen.catengine.Input> type=com.zarkonnen.catengine.Input.class;
-                com.zarkonnen.catengine.Input input=type.cast(java.lang.reflect.Proxy.newProxyInstance(
-                    type.getClassLoader(),new Class<?>[]{type},(proxy,method,parameters) -> {
-                        if (method.getName().equals("cursor")) return new com.zarkonnen.catengine.util.Pt(692,400);
-                        if (method.getName().equals("mouseDown"))
-                            return down[0]?new com.zarkonnen.catengine.util.Pt(500,400):null;
-                        throw new AssertionError(method);
-                    }));
-                Options.track(input);
-                if (Grid.percent!=45) throw new AssertionError("Drag did not resize panel");
-                down[0]=false;
-                Options.track(input);
+                Grid.changeWidth(-1);
+                if (Grid.percent!=34) throw new AssertionError("Narrow sidebar");
+                Grid.changeWidth(1);
+                Grid.changeWidth(1);
             } else {
-                if (Grid.percent!=45 || Options.columns!=6) throw new AssertionError("Preferences lost");
+                if (Grid.percent!=36 || Options.columns!=6) throw new AssertionError("Preferences lost");
                 if (Grid.columns(600,6,1,55)!=6 || Grid.columns(700,6,1,55)!=6)
                     throw new AssertionError("Column count changed with width");
                 System.out.println("Preferences restored in a fresh JVM");
@@ -41,8 +25,8 @@ public class Smoke {
         Class.forName("com.zarkonnen.airships.EditMode$1", false, loader).getDeclaredMethods();
         if (!Boolean.getBoolean("airships.grid.labelsReady")) throw new AssertionError("Missing label guard");
         Grid.class.getMethod("fit", MyDraw.class, String.class, int.class, boolean.class);
-        if (Grid.resize(1920,0)!=672 || Grid.resize(1920,5)!=768 || Grid.resize(1920,5)!=768
-                || Grid.resize(1920,0)!=768 || Grid.resize(1920,-5)!=672)
+        if (Grid.resize(1920,0)!=672 || Grid.resize(1920,1)!=691 || Grid.resize(1920,1)!=691
+                || Grid.resize(1920,0)!=691 || Grid.resize(1920,-1)!=672)
             throw new AssertionError("Panel resize or key repeat");
         int checks=0;
         for (int scale : new int[]{1,2}) for (int screen : new int[]{1280,1600,1920,2560,3840})
