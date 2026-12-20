@@ -4,6 +4,7 @@ import java.util.*;
 import com.zarkonnen.catengine.Img;
 import com.zarkonnen.catengine.util.Pt;
 import com.zarkonnen.catengine.util.Clr;
+import com.zarkonnen.catengine.Input;
 
 public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> {
     private final int columns;
@@ -16,6 +17,34 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
     private static final Clr TILE = new Clr(255,230,174,21);
     private static final Clr GOLD = new Clr(246,215,112);
     private boolean selected;
+    private int lowerWidth;
+    private static int percent = Integer.getInteger("airships.grid.percent",35);
+    private static boolean resizing;
+
+    public static boolean editorKeys(Input input) {
+        resize(100,input.keyPressed("PRIOR") ? 5 : input.keyPressed("NEXT") ? -5 : 0);
+        return input.keyDown("SPACE");
+    }
+
+    public static int panelWidth(int screenWidth) {
+        int scale=AirshipGame.instance.currentGUIScale==GUIScale.LARGE ? 2 : 1;
+        int controls=2*MyDraw.ICON_BUTTON_SZ+MyDraw.BUTTON_SPACING;
+        return Math.max(screenWidth*percent/100,minimumPanel(scale,controls));
+    }
+
+    static int minimumPanel(int scale,int controls) {
+        // Keep space for at least one sprite, two controls, scroll bar and insets.
+        return Math.max(320,128*scale+controls);
+    }
+
+    static int resize(int screenWidth,int step) {
+        if (!resizing && step!=0) {
+            percent=Math.max(25,Math.min(50,percent+step));
+            System.err.println("Grid panel width " + percent + "%");
+        }
+        resizing=step!=0;
+        return screenWidth*percent/100;
+    }
 
     Grid(int columns, ScrollBar.ScrollElementAdapter<Object> nativeRows) {
         this.columns = columns;
@@ -26,10 +55,10 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
                               List<Object> items, ScrollBar.ScrollElementAdapter<Object> mode) {
         if (mode == EditMode.MODULES && items != null) {
             int scale = AirshipGame.instance.currentGUIScale == GUIScale.LARGE ? 2 : 1;
-            int gap = 10*scale;
+            int gap = 6*scale;
             int available = w - ScrollBar.SCROLL_BAR_W - 2*MyDraw.PANEL_INSET;
             int controls = 2*MyDraw.ICON_BUTTON_SZ+MyDraw.BUTTON_SPACING;
-            int count = Math.max(1, Math.min(3,(available+gap)/(64*scale+controls+gap)));
+            int count = columns(available,gap,scale,controls);
             if (PAYLOAD != null && PANEL != null && SHIP != null && Boolean.getBoolean("airships.grid.labelsReady")) {
                 Grid grid = new Grid(count, mode);
                 grid.gap = gap;
@@ -40,6 +69,28 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
             }
         }
         bar.draw(d, x, y, w, h, items, mode);
+    }
+
+    static int columns(int available,int gap,int scale,int controls) {
+        return Math.max(1, Math.min(4,(available+gap)/(34*scale+controls+gap)));
+    }
+
+    static final class Fit {
+        final double scale;
+        final int x,y;
+        Fit(int x0,int y0,int x1,int y1,int w,int h,int lowerWidth,int line) {
+            double beside=Math.min((double)w/(x1-x0),(double)h/(y1-y0));
+            double below=Math.min((double)lowerWidth/(x1-x0),(double)(h-line)/(y1-y0));
+            int inset=0;
+            if (below>beside) {
+                w=lowerWidth;
+                h-=line;
+                inset=line;
+            }
+            scale=Math.max(beside,below);
+            x=3+(int)Math.floor((w-(x1-x0)*scale)/2-x0*scale);
+            y=3+inset+(int)Math.floor((h-(y1-y0)*scale)/2-y0*scale);
+        }
     }
 
     public static int extent(int spriteHeight) {
@@ -104,11 +155,10 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
                         y1=Math.max(y1,(int)Math.ceil(cy+ry));
                     }
                 }
-                // Fit the complete silhouette, including barrels, into the left pane.
-                scale=Math.min((double)g.artWidth/(x1-x0),(double)g.artHeight/(y1-y0));
-                double dx=(g.artWidth-(x1-x0)*scale)/2-x0*scale;
-                double dy=(g.artHeight-(y1-y0)*scale)/2-y0*scale;
-                d.shift(4+Math.floor(dx),4+Math.floor(dy));
+                // Wide sprites may fit better below the price than beside it.
+                Fit fit=new Fit(x0,y0,x1,y1,g.artWidth,g.artHeight,g.lowerWidth,g.line);
+                scale=fit.scale;
+                d.shift(fit.x,fit.y);
             } catch (IllegalAccessException ignored) { }
         }
         d.scale(scale,scale);
@@ -210,11 +260,12 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
             selected=false;
             entry=item;
             buttonX=x+cell-MyDraw.ICON_BUTTON_SZ;
-            artHeight=tileHeight-8;
+            artHeight=tileHeight-6;
             int buttons=controls(item);
             int controlWidth=buttons>1 ? 2*MyDraw.ICON_BUTTON_SZ+MyDraw.BUTTON_SPACING
                                       : buttons*MyDraw.ICON_BUTTON_SZ;
-            artWidth=Math.max(1,cell-10-Math.max(reserve,controlWidth));
+            artWidth=Math.max(1,cell-7-Math.max(reserve,controlWidth));
+            lowerWidth=Math.max(1,cell-7-controlWidth);
             d.rect(TILE,x,y,cell,tileHeight);
             ACTIVE.set(this);
             try {

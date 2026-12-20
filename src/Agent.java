@@ -7,6 +7,7 @@ public final class Agent implements ClassFileTransformer {
     static final String PKG = "com/zarkonnen/airships/";
     static final String TARGET = PKG + "EditPalettePanel";
     static final String MODE = PKG + "EditMode$1";
+    static final String INFO_HASH = "8783f1c1b8a1eea81def96bbb49aab57ea3e30ee61ebdf81b8dbb5968647bcb4";
     static final String MODE_HASH = "677dc88ac0fb25c453f4032559014a3f14b6f104d23837fca78036008c7e1efd";
     static final String HASH = "c75b2dc096b6b8db540fef9f8e4ce786f7b9ad789516b1072120005903efc988";
     public static void premain(String args, Instrumentation inst) {
@@ -16,19 +17,23 @@ public final class Agent implements ClassFileTransformer {
     public byte[] transform(ClassLoader loader, String name, Class<?> type,
                             ProtectionDomain domain, byte[] input) {
         boolean labels = MODE.equals(name);
-        if (!labels && !TARGET.equals(name)) return null;
+        boolean info = (PKG+"EditInfoPanel").equals(name);
+        if (!info && !labels && !TARGET.equals(name)) return null;
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(input);
-            if (!new BigInteger(1, digest).equals(new BigInteger(labels ? MODE_HASH : HASH, 16))) {
+            if (!new BigInteger(1, digest).equals(new BigInteger(info ? INFO_HASH : labels ? MODE_HASH : HASH, 16))) {
                 System.err.println("Grid disabled for unknown palette build");
                 return null;
             }
             // Only valid for the exact class above. Preserve code lengths and
             // stack maps by making the old receiver the first static argument.
             byte[] b = input.clone();
-            int base = labels ? 1248 : 840;
+            int base = info ? 378 : labels ? 1248 : 840;
             int ref = base + 5;
-            if (labels) {
+            if (info) {
+                // Replace width * 0.30 only. Both native minimum checks remain.
+                replace(b,6352,6358,184,ref>>8,ref);
+            } else if (labels) {
                 // EditMode$1.draw. Keep instruction boundaries at all branch targets.
                 int draw = 27265 - 1576;
                 // Leave zero for the existing ifle to skip unsafe substring logic.
@@ -48,27 +53,33 @@ public final class Agent implements ClassFileTransformer {
                 replace(b,draw+1239,draw+1247,184,4,241,96);
                 replace(b,draw+1886,draw+1892,184,4,241);
                 replace(b,draw+1981,draw+1987,184,4,241);
-            } else for (int site : new int[]{15850, 15898}) {
+            } else {
+                // Preserve SPACE handling and read resize events once per editor tick.
+                replace(b,17468,17475,184,3,81);
+                for (int site : new int[]{15850, 15898}) {
                 b[site] = (byte)184; // invokestatic
                 b[site+1] = (byte)(ref>>8);
                 b[site+2] = (byte)ref;
+                }
             }
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
             DataOutputStream out = new DataOutputStream(buf);
             out.write(b, 0, 8);
-            out.writeShort(base+(labels ? 30 : 6));
-            int end = labels ? 18811 : 13111;
+            out.writeShort(base+(labels ? 30 : info ? 6 : 10));
+            int end = info ? 5720 : labels ? 18811 : 13111;
             out.write(b, 10, end-10);
             out.writeByte(1); out.writeUTF(PKG + "Grid");
             out.writeByte(7); out.writeShort(base);
-            out.writeByte(1); out.writeUTF(labels ? "fit" : "render");
-            out.writeByte(1); out.writeUTF(labels ?
+            out.writeByte(1); out.writeUTF(info ? "panelWidth" : labels ? "fit" : "render");
+            out.writeByte(1); out.writeUTF(info ? "(I)I" : labels ?
                 "(L"+PKG+"MyDraw;Ljava/lang/String;IZ)Ljava/lang/String;" :
                 "(L"+PKG+"ScrollBar;L"+PKG+
                 "MyDraw;IIIILjava/util/List;L"+PKG+"ScrollBar$ScrollElementAdapter;)V");
             out.writeByte(12); out.writeShort(base+2); out.writeShort(base+3);
             out.writeByte(10); out.writeShort(base+1); out.writeShort(base+4);
-            if (labels) {
+            if (!info && !labels) {
+                method(out,846,"editorKeys","(Lcom/zarkonnen/catengine/Input;)Z");
+            } else if (labels) {
                 method(out,1254,"price","(Ljava/lang/String;)Ljava/lang/String;");
                 method(out,1258,"buttonTop","(I)I");
                 method(out,1262,"extent","(I)I");
@@ -78,7 +89,7 @@ public final class Agent implements ClassFileTransformer {
             }
             out.write(b, end, b.length-end);
             if (labels) System.setProperty("airships.grid.labelsReady","true");
-            System.err.println(labels ? "Grid label guard installed" : "Grid palette transformed");
+            System.err.println(info ? "Resizable panel installed" : labels ? "Grid label guard installed" : "Grid palette transformed");
             return buf.toByteArray();
         } catch (Exception e) {
             e.printStackTrace();
@@ -95,6 +106,6 @@ public final class Agent implements ClassFileTransformer {
         out.writeByte(1); out.writeUTF(name);
         out.writeByte(1); out.writeUTF(desc);
         out.writeByte(12); out.writeShort(index); out.writeShort(index+1);
-        out.writeByte(10); out.writeShort(1249); out.writeShort(index+2);
+        out.writeByte(10); out.writeShort(index==846 ? 841 : 1249); out.writeShort(index+2);
     }
 }

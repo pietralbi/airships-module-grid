@@ -5,9 +5,35 @@ public class Smoke {
         ClassLoader loader = Smoke.class.getClassLoader();
         Class<?> panel = Class.forName("com.zarkonnen.airships.EditPalettePanel", false, loader);
         panel.getDeclaredMethods();
+        Class.forName("com.zarkonnen.airships.EditInfoPanel", false, loader).getDeclaredMethods();
         Class.forName("com.zarkonnen.airships.EditMode$1", false, loader).getDeclaredMethods();
         if (!Boolean.getBoolean("airships.grid.labelsReady")) throw new AssertionError("Missing label guard");
         Grid.class.getMethod("fit", MyDraw.class, String.class, int.class, boolean.class);
+        if (Grid.resize(1920,0)!=672 || Grid.resize(1920,5)!=768 || Grid.resize(1920,5)!=768
+                || Grid.resize(1920,0)!=768 || Grid.resize(1920,-5)!=672)
+            throw new AssertionError("Panel resize or key repeat");
+        int checks=0;
+        for (int scale : new int[]{1,2}) for (int screen : new int[]{1280,1600,1920,2560,3840})
+        for (int pct=25;pct<=50;pct+=5) for (int buttons=0;buttons<=4;buttons++) {
+            int panelWidth=Math.max(Grid.minimumPanel(scale,77*scale),screen*pct/100);
+            int available=panelWidth-86*scale, gap=6*scale;
+            int count=Grid.columns(available,gap,scale,77*scale);
+            if (screen==1920 && pct==35 && scale==1 && count!=4) throw new AssertionError();
+            int cell=(available+gap)/count-gap;
+            int controls=(buttons==0?0:buttons==1?36:77)*scale;
+            int price=56*scale, line=24*scale, height=(buttons>2?109:72)*scale;
+            for (int w : new int[]{16,32,48,96,186}) for (int h : new int[]{16,48,120}) {
+                int upper=Math.max(1,cell-7-Math.max(price,controls));
+                int lower=Math.max(1,cell-7-controls);
+                Grid.Fit f=new Grid.Fit(-8,-4,w-8,h-4,upper,height-6,lower,line);
+                double right=f.x+(w-8)*f.scale, top=f.y-4*f.scale;
+                if (f.x-8*f.scale<1 || top<1 || f.y+(h-4)*f.scale>height-2 ||
+                        right>cell-controls || (top<line+1 && right>cell-price-3))
+                    throw new AssertionError("Collision at "+screen+"/"+scale+"/"+pct+"/"+buttons);
+                checks++;
+            }
+        }
+        System.out.println(checks+" sprite layout checks passed");
         for (String name : new String[]{"", "A", "ABC", "Long module name", "\ud83d\ude80abcde"}) {
             for (int budget=-10; budget<=30; budget++) {
                 String label = Grid.fitLabel(name, budget, String::length);

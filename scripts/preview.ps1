@@ -1,5 +1,6 @@
 param([string]$Game = 'C:\Program Files (x86)\Steam\steamapps\common\Airships Conquer the Skies',
-      [switch]$Check)
+      [switch]$Check,
+      [ValidateRange(25,50)][int]$PanelPercent = 35)
 $ErrorActionPreference = 'Stop'
 $jar = (Resolve-Path "$PSScriptRoot\..\.local\grid.jar").Path
 $start = New-Object System.Diagnostics.ProcessStartInfo
@@ -15,7 +16,7 @@ if ($Check) {
     $classpath += ";$(Split-Path $jar)"
     $main = 'SteamCheck'
 }
-$start.Arguments = "$($config.vmArgs -join ' ') `"-javaagent:$jar`" -cp `"$classpath`" $main"
+$start.Arguments = "$($config.vmArgs -join ' ') -Dairships.grid.percent=$PanelPercent `"-javaagent:$jar`" -cp `"$classpath`" $main"
 $process = [System.Diagnostics.Process]::Start($start)
 if ($Check -or $process.WaitForExit(5000)) {
     $process.WaitForExit()

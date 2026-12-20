@@ -20,7 +20,7 @@ Names below are in com.zarkonnen.airships unless indicated. Input and Hooks are 
 ## Prototype and implementation plan
 
 1. The agent redirects only the two calls in EditPalettePanel from asplit-A.zip. It checks the original class digest before using fixed offsets. Unknown palette bytes leave the class unchanged. Other dependencies can still change independently. Direct archive edits complicate Steam updates and rollback. Shipping a replacement class would include game code. A runtime agent keeps all changes in memory.
-2. Grid packs up to three modules per row. Headers use the full width. The agent checks EditMode$1 separately, suppresses the inline label and reuses the full native description on hover. Grid measures external artwork and the rotated weapon frame, fits the sprite proportionally, and positions the price above the controls. Buttons wrap after two and the native hook and tooltip bounds use the tile height. The standalone editor displayed ordinary and modded entries, including Capybara Compendium tooltips and search results with three controls.
+2. Grid packs up to four modules per row. Headers use the full width. The agent checks EditMode$1 separately, suppresses the inline label and reuses the full native description on hover. Grid measures external artwork and the rotated weapon frame, fits the sprite proportionally, and positions the price above the controls. Buttons wrap after two and the native hook and tooltip bounds use the tile height. The standalone editor displayed ordinary and modded entries, including Capybara Compendium tooltips and search results with three controls.
 3. Check additional GUI scales, locked indicators and keyboard navigation. Profile row measurement before caching. Replace build-specific offsets with descriptor-based ASM matching before public release.
 
 ## Verification
@@ -33,3 +33,7 @@ Manual checks still pending
 - Scroll to a partial row, click edges, inspect tooltips, costs, selection, flip and variant controls. Check shortcuts, mode switching and search selection.
 - Repeat at different scales and resolutions in standalone and conquest with locked tech, airships, landships and buildings. Compare available items to stock.
 - Save a disposable design, reopen it through normal Steam launch, verify list restoration and compare design contents. Avoid overwriting existing designs.
+
+## Resizing and artwork
+
+The agent replaces EditInfoPanel.draw offsets 497–502 with Grid.panelWidth(int), retaining the two native minimums. EditPalettePanel reads EditInfoPanel.myWidth for rendering, input and scrolling. Width changes use Input.keyPressed in EditPalettePanel.tick, preserving the original SPACE check. Grid.Fit compares full-height space beside the price with space beneath it and uses whichever permits a larger uniform scale. Smoke tests exercise these calculations with synthetic sizes. Use scripts/build.ps1 -Staged to test without replacing a running preview jar.
