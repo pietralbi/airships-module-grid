@@ -1,0 +1,35 @@
+# Construction palette investigation
+
+## Installed build
+
+Steam app 342560, build 25532066 from steamapps/appmanifest_342560.acf. The supplied path C:\Program Files (x86)\Steam\steamapps\common\Airships Conquer the Skies matches the library in steamapps/libraryfolders.vdf. Airships.json starts com.zarkonnen.airships.Main with asplit-A.zip and asplit-B.zip, -Xmx4G and -Dsteam=true. The bundled 64-bit JRE is 8u202. lib includes CatEngine.jar and CatSlick.jar. javap from the local JDK 21 could read meaningful class and method names. Local variable names and anonymous class numbers are poor version anchors.
+
+The [developer guide](https://zarkonnen.com/airships/modding_guide) describes data mods. The [community listing](https://www.nexusmods.com/airshipsconquertheskies/mods/34) describes Capybara's technology overhaul. The usual workshop/content/342560 directory was absent. Both MOD-165832065-Capybara Compendium and its HV companion are under %APPDATA%\AirshipsGame\steam\mods, each with a nested content folder and ModuleType data. Examples include _PATCHES.json and AERIAL_MINE.json. Presence does not establish activation.
+
+Base data/ModuleType and data/ModuleCategory/categories.json provide content and ordering. data/GUISetting/elements.json defines triangle artwork. I found no palette layout override in GUISetting or the guide. The compiled editor explicitly passes a flat list into the single-column scrollbar. Changing category data or artwork alone cannot implement the required geometry.
+
+## Call path verified with javap -p -c
+
+Names below are in com.zarkonnen.airships unless indicated. Input and Hooks are CatEngine types, Pt and ScreenMode are in its util package.
+
+* EditPalettePanel.draw(MyDraw, Pt, ScreenMode, Hooks, UniScreen) computes list bounds. At bytecode offsets 1027 and 1075 it calls EditMode.getList(UniScreen, EditPalettePanel, Airship) returning List. Offsets 1035 and 1083 call ScrollBar.draw(MyDraw, int x, int y, int width, int height, List, ScrollElementAdapter). The first branch handles a challenge restriction. EditMode itself implements the adapter.
+* EditMode$1 is MODULES. Its getList uses Loadable.all(Class), SearchMatcher.match(ArrayList, Comparator, String), openCategories, Bonus.getTech(), EditShipIntent.hasTechBonus(Bonus) and ModuleType.availableFor(ShipType). Preserve the resulting order, variants and entry identity. EditMode$Entry.o holds a category, module or null. Java source access to Entry failed because it is private. Grid reads its public field reflectively from the same package.
+* EditMode$1.getHeight(Object, MyDraw, int) accounts for GUI scale and module dimensions. draw(Object, MyDraw, int x, int y, int width) scales artwork, draws labels and controls and registers MyDraw.hook and tooltip rectangles. EditMode$1$1 handles headers. EditMode$1$2.run(Input, Pt, Hook.Type) handles module clicks involving PlaceModuleTool. EditPalettePanel.modSel(UniScreen) supplies selection state. Keep native callbacks and variant actions.
+* ScrollBar.draw subtracts SCROLL_BAR_W and twice MyDraw.PANEL_INSET. It measures rows, sets hookClipRect and calls restrictHooks then clearHookRestriction around visible rows. EditPalettePanel.tick(Input, int, UniScreen) drives ScrollBar.tick(Input, int, int, int, int), stepSelect and selectFirst. doScroll(UniScreen, int, Pt, ScreenMode) handles scrolling. ScrollBar.drawMulticolumnNaked exists but does not directly provide full-width category breaks with the standard framed scrollbar.
+
+## Prototype and implementation plan
+
+1. The agent redirects only the two calls in EditPalettePanel from asplit-A.zip. It checks the original class digest before using fixed offsets. Unknown palette bytes leave the class unchanged. Other dependencies can still change independently. Direct archive edits complicate Steam updates and rollback. Shipping a replacement class would include game code. A runtime agent keeps all changes in memory.
+2. Grid wraps contiguous module entries in rows, uses 120 logical pixels as a provisional minimum width, doubles it for LARGE and delegates each cell to the original renderer. Row height follows the tallest member. Headers retain full width. Other modes and narrow panels use the original path. This tests integration feasibility. Uniform tile heights, reliable text fitting and per-cell clipping remain open.
+3. Next inspect native draw coordinates in a live editor. Bound labels and action buttons, reserve space for locked indicators, fit sprites within a common height and verify hover and selected backgrounds. Constrain hit regions to the intersection of cell and viewport. Check keyboard navigation against the original flat order. Profile list allocations before caching. For public builds replace fixed offsets with descriptor-based ASM matching and verify supporting class versions.
+
+## Verification
+
+scripts/build.ps1 uses the bundled JVM with -Xverify:all, loads the transformed palette without starting graphics and tests synthetic row grouping. Look for both “Grid palette transformed” and the test success line. JVM verification alone cannot establish that the launcher passes the agent or that drawing works.
+
+Manual checks still pending
+
+- Compare stock and preview with vanilla, then Capybara and its applicable DLC content. Check tiny and large groups, collapsed headers, empty search and clearing the search.
+- Scroll to a partial row, click edges, inspect tooltips, costs, selection, flip and variant controls. Check shortcuts, mode switching and search selection.
+- Repeat at different scales and resolutions in standalone and conquest with locked tech, airships, landships and buildings. Compare available items to stock.
+- Save a disposable design, reopen it through normal Steam launch, verify list restoration and compare design contents. Avoid overwriting existing designs.
