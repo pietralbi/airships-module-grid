@@ -17,6 +17,6 @@ Tiles show the artwork and price. Hover for the full name and statistics. Select
 
 ## Sidebar width
 
-Use the arrows between Modules and Armour or Page Down and Page Up to narrow and widen the sidebar in 1% steps from 25% to 50%. Use the minus and plus buttons to choose 1–8 columns independently. If space is tight the grid temporarily uses fewer columns. Hover over the count to see how many fit.
+Use the top bar arrows or Page Down and Page Up to narrow and widen the sidebar in 1% steps from 25% to 50%. Use the top bar minus and plus buttons to choose 1–8 columns independently. If space is tight the grid temporarily uses fewer columns. Hover over the count to see how many fit.
 
 The preview saves width and preferred columns to `.local/selector.properties` when either setting changes. A new installation starts at 35% and four columns. Use `./scripts/preview.ps1 -PanelPercent 40` to override the starting width. The game files and game preferences are untouched by this settings mechanism.

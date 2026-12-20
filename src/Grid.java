@@ -55,22 +55,6 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
 
     private static boolean sharedRow;
 
-    public static void modeTab(MyDraw d,int x,int y,int w,String label,String key,
-                               InputRunnable click,boolean on,boolean enabled) {
-        int h=MyDraw.ICON_BUTTON_SZ;
-        int inset=h+MyDraw.BUTTON_SPACING;
-        int top=y+(MyDraw.BUTTON_H-h)/2;
-        if (EditMode.MODULES.getName().equals(label)) {
-            Options.button(d,x+w-h,top,h,h,"<","Narrow sidebar (Page Down)",()->changeWidth(-1));
-            w-=inset;
-        } else if (EditMode.ARMOUR.getName().equals(label)) {
-            Options.button(d,x,top,h,h,">","Widen sidebar (Page Up)",()->changeWidth(1));
-            x+=inset;
-            w-=inset;
-        }
-        d.toggle(x,y,w,label,key,click,on,enabled);
-    }
-
     public static void search(MyDraw d,int x,int y,int w,String label,String key,
                               InputRunnable click,boolean on,boolean enabled) {
         sharedRow=Options.search(d,x,y,w,label,key,click,on,enabled);

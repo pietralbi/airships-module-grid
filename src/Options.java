@@ -82,41 +82,68 @@ final class Options {
         });
     }
 
+    // Reserve a single native toolbar slot so the group scrolls as a unit.
+    private static final class LayoutButtons extends UniScreen.Button {
+        String spacer="";
+        int actual, measuredHeight;
+        public boolean visible(UniScreen screen) { return screen.intent instanceof EditShipIntent; }
+        public String text(UniScreen screen) { return spacer; }
+        public boolean enabled(UniScreen screen) { return false; }
+        public void click(Input input,UniScreen screen) {}
+        public void renderExtra(UniScreen screen,MyDraw d,int x,int y,int w,int h) {
+            int pad=MyDraw.BUTTON_SPACING/2;
+            int key=h*3/4;
+            int title=w-4*key-5*pad;
+            d.rect(BACK,x,y,w,h);
+            button(d,x,y,key,h,"<","Narrow sidebar (Page Down)",()->Grid.changeWidth(-1));
+            button(d,x+key+pad,y,key,h,">","Widen sidebar (Page Up)",()->Grid.changeWidth(1));
+            int minus=x+2*key+3*pad;
+            button(d,minus,y,key,h,"-","Fewer columns",()->{ columns=Math.max(1,columns-1);save(); });
+            button(d,minus+key+pad,y,title,h,"Cols "+columns,"Columns: "+columns+" requested, "+actual+" fit",null);
+            button(d,x+w-key,y,key,h,"+","More columns",()->{ columns=Math.min(8,columns+1);save(); });
+        }
+    }
+
+    private static void install(UniScreen screen,MyDraw d,int actual) {
+        LayoutButtons group=null;
+        for (UniScreen.Button b:screen.buttons) if (b instanceof LayoutButtons) { group=(LayoutButtons)b; break; }
+        if (group==null) { group=new LayoutButtons(); screen.buttons.add(group); }
+        group.actual=actual;
+        if (group.measuredHeight==MyDraw.BUTTON_H) return;
+        group.measuredHeight=MyDraw.BUTTON_H;
+        int target=4*(MyDraw.BUTTON_H*3/4)+5*(MyDraw.BUTTON_SPACING/2)
+            +(int)Math.ceil(d.textSize("Cols 8",AGame.FOUNT).x)+5;
+        String spaces="";
+        while (spaces.length()<64 && d.textSize(spaces,AGame.BIG_FOUNT).x+MyDraw.BUTTON_EXTRA_W<target)
+            spaces+=" ";
+        group.spacer=spaces;
+    }
+
     static boolean search(MyDraw d,int x,int y,int w,String label,String key,
                           InputRunnable click,boolean on,boolean enabled) {
         int h=MyDraw.ICON_BUTTON_SZ;
         int scale=AirshipGame.instance.currentGUIScale==GUIScale.LARGE ? 2 : 1;
         int available=w-ScrollBar.SCROLL_BAR_W-2*MyDraw.PANEL_INSET;
-        int count=Grid.columns(available,6*scale,scale,(int)Math.ceil(d.textSize("$9999",AGame.FOUNT).x));
-        int buttonWidth=Math.min(w-6*h-32,w/3);
+        int actual=Grid.columns(available,6*scale,scale,(int)Math.ceil(d.textSize("$9999",AGame.FOUNT).x));
+        int buttonWidth=Math.min(w-3*h-24,w/2);
         try {
+            install((UniScreen)us.get(click),d,actual);
             if (((EditShipIntent)intent.get(click)).mode!=EditMode.MODULES || buttonWidth<112*scale) {
                 d.toggle(x,y,w,label,key,click,on,enabled);
                 return false;
             }
         } catch (IllegalAccessException ex) { throw new IllegalStateException(ex); }
         d.toggle(x,y,buttonWidth,label,key,click,on,enabled);
-        draw(d,x+buttonWidth+5,y,w-buttonWidth-5,h,count,click);
+        draw(d,x+buttonWidth+5,y,w-buttonWidth-5,h,click);
         return true;
     }
 
-    private static void draw(MyDraw d,int x,int y,int w,int h,int actual,Object sample) {
+    private static void draw(MyDraw d,int x,int y,int w,int h,Object sample) {
         int pad=4;
 
         int right=x+w;
         y+=(MyDraw.BUTTON_H-h)/2;
-        String title="Cols "+columns;
-        int titleW=(int)Math.ceil(d.textSize(title,AGame.FOUNT).x)+10;
-        if (titleW+5*h+42>w) {
-            title=""+columns;
-            titleW=h;
-        }
-        button(d,x,y,h,h,"-","Fewer columns",()->{ columns=Math.max(1,columns-1);save(); });
-        int mid=x+h+pad;
-        d.text(title,AGame.FOUNT,mid+4,y+(int)(h-d.textSize(title,AGame.FOUNT).y)/2);
-        d.tooltip(mid,y,titleW,h,"Columns: "+columns+" requested, "+actual+" fit");
-        button(d,mid+titleW,y,h,h,"+","More columns",()->{ columns=Math.min(8,columns+1);save(); });
-        int left=mid+titleW+h+pad;
+        int left=x;
         try {
             EditPalettePanel p=(EditPalettePanel)panel.get(sample);
             UniScreen screen=(UniScreen)us.get(sample);
