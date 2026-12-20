@@ -1,0 +1,6 @@
+First Workshop package for Windows beta 2. Includes the same ZIP as GitHub v0.1.0-beta.2. Manual setup required.
+
+- Browse modules in an adjustable grid with prices and hover details.
+- Resize the sidebar independently and save both preferences.
+- Search and Remove Module share one row. Selected parts get a separate row for flips and variants.
+- Detect Steam libraries automatically and check editor compatibility before applying changes.

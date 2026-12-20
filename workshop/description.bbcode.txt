@@ -1,0 +1,35 @@
+[b]Windows Steam edition • Manual installation required • Beta 2[/b]
+
+Find a part by its shape, check the price in the corner, then select it to flip it or change its variant. Airships Module Grid turns the ship editor's module list into a grid with up to eight columns. You can give the sidebar more room without changing the number of columns.
+
+[b]Subscribing delivers a ZIP. To use the grid, extract it once and launch through Play.cmd each time.[/b] The in-game Mods checkbox alone cannot activate this editor extension.
+
+[h2]Install in three steps[/h2]
+[list=1]
+[*][b]Subscribe and sync.[/b] Launch Airships normally from Steam. Let your subscribed mods finish syncing, then close Airships and leave Steam running.
+[*][b]Find the ZIP.[/b] Press Win + R, paste the path below and press Enter. Search that folder and its subfolders for [b]Airships-Module-Grid*.zip[/b]. Read INSTALL.txt next to the ZIP.
+[code]%APPDATA%\AirshipsGame\steam\mods[/code]
+[*][b]Extract and launch.[/b] Right-click the Windows ZIP, choose Extract All and pick a new folder outside Steam and AirshipsGame. Keep the .local and scripts folders. Double-click [b]Play.cmd[/b] and open Design & Fight → Airship Editor.
+[/list]
+
+[h2]In the editor[/h2]
+[list]
+[*]Use the top arrows or Page Down / Page Up to narrow or widen the sidebar in 1% steps.
+[*]Use minus and plus for 1–8 columns. Hover to check the current settings. The grid fits fewer columns if space is tight.
+[*]Hover over a part for its name and stats. Press Enter to search or K to toggle removal.
+[*]Select a part to see its available actions below Search. X flips horizontally, C flips vertically and N cycles variants.
+[/list]
+
+[h2]What the launcher does[/h2]
+Play.cmd uses PowerShell to find your Steam installation and start the game's Java runtime with an unofficial Java agent. It checks the three editor classes it changes and applies the changes in memory. It leaves the installed game files untouched. No separate Java installation is required.
+
+Tested on Airships: Conquer the Skies v1.2.15.3, Windows Steam build 25532066. If a game update changes those classes, the launcher stops. You can still start Airships normally through Steam.
+
+[h2]Updates and removal[/h2]
+Workshop updates refresh the downloaded files. Extract each new ZIP separately and copy .local\selector.properties across to keep your layout. Already using the GitHub beta 2 release? You have the same files.
+
+To play without the grid, start Airships from Steam. To remove it completely, close the game, delete the extracted folder and unsubscribe.
+
+[url=https://github.com/pietralbi/airships-module-grid]Source and setup guide[/url]  •  [url=https://github.com/pietralbi/airships-module-grid/releases/tag/v0.1.0-beta.2]Verify the ZIP checksum[/url]  •  [url=https://github.com/pietralbi/airships-module-grid/issues]Report a problem[/url]
+
+An independent editor mod by pietralbi. Screenshots show different ship designs and categories. Other installed mods may change which parts you see.
