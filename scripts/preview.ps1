@@ -16,7 +16,9 @@ if ($Check) {
     $classpath += ";$(Split-Path $jar)"
     $main = 'SteamCheck'
 }
-$start.Arguments = "$($config.vmArgs -join ' ') -Dairships.grid.percent=$PanelPercent `"-javaagent:$jar`" -cp `"$classpath`" $main"
+$prefs = Join-Path (Split-Path $jar) 'selector.properties'
+$override = if ($PSBoundParameters.ContainsKey('PanelPercent')) { "-Dairships.grid.percent=$PanelPercent" } else { '' }
+$start.Arguments = "$($config.vmArgs -join ' ') $override `"-Dairships.grid.file=$prefs`" `"-javaagent:$jar`" -cp `"$classpath`" $main"
 $process = [System.Diagnostics.Process]::Start($start)
 if ($Check -or $process.WaitForExit(5000)) {
     $process.WaitForExit()

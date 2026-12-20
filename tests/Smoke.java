@@ -2,6 +2,38 @@ package com.zarkonnen.airships;
 import java.util.*;
 public class Smoke {
     public static void main(String[] args) throws Exception {
+        if (args.length>0) {
+            if (args[0].equals("save")) {
+                Grid.percent=35;
+                Options.screen=1920;
+                Options.columns=6;
+                for (String name : new String[]{"startWidth","startX","dragging"}) {
+                    java.lang.reflect.Field field=Options.class.getDeclaredField(name);
+                    field.setAccessible(true);
+                    if (name.equals("dragging")) field.setBoolean(null,true);
+                    else field.setInt(null,name.equals("startWidth")?35:500);
+                }
+                boolean[] down={true};
+                Class<com.zarkonnen.catengine.Input> type=com.zarkonnen.catengine.Input.class;
+                com.zarkonnen.catengine.Input input=type.cast(java.lang.reflect.Proxy.newProxyInstance(
+                    type.getClassLoader(),new Class<?>[]{type},(proxy,method,parameters) -> {
+                        if (method.getName().equals("cursor")) return new com.zarkonnen.catengine.util.Pt(692,400);
+                        if (method.getName().equals("mouseDown"))
+                            return down[0]?new com.zarkonnen.catengine.util.Pt(500,400):null;
+                        throw new AssertionError(method);
+                    }));
+                Options.track(input);
+                if (Grid.percent!=45) throw new AssertionError("Drag did not resize panel");
+                down[0]=false;
+                Options.track(input);
+            } else {
+                if (Grid.percent!=45 || Options.columns!=6) throw new AssertionError("Preferences lost");
+                if (Grid.columns(600,6,1,55)!=6 || Grid.columns(700,6,1,55)!=6)
+                    throw new AssertionError("Column count changed with width");
+                System.out.println("Preferences restored in a fresh JVM");
+            }
+            return;
+        }
         ClassLoader loader = Smoke.class.getClassLoader();
         Class<?> panel = Class.forName("com.zarkonnen.airships.EditPalettePanel", false, loader);
         panel.getDeclaredMethods();

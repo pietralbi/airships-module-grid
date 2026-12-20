@@ -11,23 +11,25 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
     private final ScrollBar.ScrollElementAdapter<Object> nativeRows;
     private static final ThreadLocal<Grid> ACTIVE = new ThreadLocal<>();
     private int tileHeight, line, gap;
-    private int buttonX, buttonY, buttonIndex, artWidth, artHeight;
+    private int artWidth, artHeight;
     private Object entry;
     private String cost;
     private static final Clr TILE = new Clr(255,230,174,21);
     private static final Clr GOLD = new Clr(246,215,112);
     private boolean selected;
     private int lowerWidth;
-    private static int percent = Integer.getInteger("airships.grid.percent",35);
+    static int percent = Options.width();
     private static boolean resizing;
 
     public static boolean editorKeys(Input input) {
+        Options.track(input);
         resize(100,input.keyPressed("PRIOR") ? 5 : input.keyPressed("NEXT") ? -5 : 0);
         return input.keyDown("SPACE");
     }
 
     public static int panelWidth(int screenWidth) {
         int scale=AirshipGame.instance.currentGUIScale==GUIScale.LARGE ? 2 : 1;
+        Options.screen=screenWidth;
         int controls=2*MyDraw.ICON_BUTTON_SZ+MyDraw.BUTTON_SPACING;
         return Math.max(screenWidth*percent/100,minimumPanel(scale,controls));
     }
@@ -40,7 +42,7 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
     static int resize(int screenWidth,int step) {
         if (!resizing && step!=0) {
             percent=Math.max(25,Math.min(50,percent+step));
-            System.err.println("Grid panel width " + percent + "%");
+            Options.save();
         }
         resizing=step!=0;
         return screenWidth*percent/100;
@@ -57,14 +59,20 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
             int scale = AirshipGame.instance.currentGUIScale == GUIScale.LARGE ? 2 : 1;
             int gap = 6*scale;
             int available = w - ScrollBar.SCROLL_BAR_W - 2*MyDraw.PANEL_INSET;
-            int controls = 2*MyDraw.ICON_BUTTON_SZ+MyDraw.BUTTON_SPACING;
+            int controls = (int)Math.ceil(d.textSize("$9999",AGame.FOUNT).x);
             int count = columns(available,gap,scale,controls);
             if (PAYLOAD != null && PANEL != null && SHIP != null && Boolean.getBoolean("airships.grid.labelsReady")) {
                 Grid grid = new Grid(count, mode);
                 grid.gap = gap;
                 grid.line = (int)Math.ceil(d.textSize("Ag", AGame.FOUNT).y)+2;
                 List<List<Object>> rows = pack(items, count, Grid::module);
-                bar.draw(d, x, y, w, h, rows, grid);
+                int strip=MyDraw.ICON_BUTTON_SZ+8;
+                if (h>strip+MyDraw.ICON_BUTTON_SZ*2) {
+                    bar.draw(d, x, y+strip, w, h-strip, rows, grid);
+                    Options.draw(d,x,y,w,strip,count,items.isEmpty()?null:items.get(0));
+                } else {
+                    bar.draw(d,x,y,w,h,items,mode);
+                }
                 return;
             }
         }
@@ -72,7 +80,7 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
     }
 
     static int columns(int available,int gap,int scale,int controls) {
-        return Math.max(1, Math.min(4,(available+gap)/(34*scale+controls+gap)));
+        return Math.max(1, Math.min(Options.columns,(available+gap)/(Math.max(58*scale,controls+8)+gap)));
     }
 
     static final class Fit {
@@ -98,25 +106,18 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
         return g == null ? spriteHeight + MyDraw.SCROLL_EL_SPACING + 4 : g.tileHeight;
     }
 
-    private static final ThreadLocal<Integer> STOCK_Y = new ThreadLocal<>();
     public static int buttonTop(int y) {
-        Grid g = ACTIVE.get();
-        if (g == null) { STOCK_Y.set(y); return y; }
-        g.buttonIndex=0;
-        return g.buttonY=y+g.line+2;
+        return ACTIVE.get()==null ? y : y+ACTIVE.get().line+2;
     }
 
-    public static int nextX(int x) {
-        Grid g = ACTIVE.get();
-        int step = MyDraw.ICON_BUTTON_SZ+MyDraw.BUTTON_SPACING;
-        if (g == null) return x-step;
-        return g.buttonX-(++g.buttonIndex%2)*step;
+    public static boolean inlineFlip(Object mode,Object entry) {
+        return ACTIVE.get()==null && Options.allowed(mode,entry,0);
     }
-
-    public static int nextY() {
-        Grid g = ACTIVE.get();
-        if (g == null) return STOCK_Y.get();
-        return g.buttonY+(g.buttonIndex/2)*(MyDraw.ICON_BUTTON_SZ+MyDraw.BUTTON_SPACING);
+    public static boolean inlineVertical(Object mode,Object entry) {
+        return ACTIVE.get()==null && Options.allowed(mode,entry,1);
+    }
+    public static boolean inlineVariant(Object mode,Object entry) {
+        return ACTIVE.get()==null && Options.allowed(mode,entry,2);
     }
 
     public static void scaleArt(MyDraw d, double scale) {
@@ -228,23 +229,13 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
 
     public int getHeight(List<Object> row, MyDraw d, int w) {
         if (!module(row.get(0))) return nativeRows.getHeight(row.get(0),d,w);
-        int height = Math.max(3*line, line+MyDraw.ICON_BUTTON_SZ+8);
-        for (Object item : row) {
-            if (controls(item)>2) {
-                height=Math.max(height,line+8+2*MyDraw.ICON_BUTTON_SZ+MyDraw.BUTTON_SPACING);
-                break;
-            }
-        }
-        return height+6;
+        return Math.max(3*line,line+MyDraw.ICON_BUTTON_SZ+8)+6;
     }
 
-    private int controls(Object item) {
+    private boolean replacing(Object item) {
         try {
-            ModuleType t=(ModuleType)PAYLOAD.get(item);
-            EditPalettePanel p=(EditPalettePanel)PANEL.get(item);
-            return (t.isVariantGroupMember()?1:0)+(t.getFlippedIfAvailable()!=null?1:0)
-                +(t.getVerticalFlippedIfAvailable()!=null?1:0)+(p.replaceModuleSrc!=null?1:0);
-        } catch (IllegalAccessException e) { return 4; }
+            return ((EditPalettePanel)PANEL.get(item)).replaceModuleSrc!=null;
+        } catch (IllegalAccessException e) { return true; }
     }
 
     public void draw(List<Object> row, MyDraw d, int x, int y, int w) {
@@ -259,11 +250,8 @@ public final class Grid implements ScrollBar.ScrollElementAdapter<List<Object>> 
             cost = "";
             selected=false;
             entry=item;
-            buttonX=x+cell-MyDraw.ICON_BUTTON_SZ;
             artHeight=tileHeight-6;
-            int buttons=controls(item);
-            int controlWidth=buttons>1 ? 2*MyDraw.ICON_BUTTON_SZ+MyDraw.BUTTON_SPACING
-                                      : buttons*MyDraw.ICON_BUTTON_SZ;
+            int controlWidth=replacing(item) ? MyDraw.ICON_BUTTON_SZ : 0;
             artWidth=Math.max(1,cell-7-Math.max(reserve,controlWidth));
             lowerWidth=Math.max(1,cell-7-controlWidth);
             d.rect(TILE,x,y,cell,tileHeight);

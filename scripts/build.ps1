@@ -7,7 +7,7 @@ try {
     $jar = if ($Staged) { ".local/staged.jar" } else { ".local/grid.jar" }
     $cp = "$Game\asplit-A.zip;$Game\asplit-B.zip;$Game\lib\*"
     New-Item -ItemType Directory -Force .local/classes | Out-Null
-    & "$Jdk\bin\javac.exe" --release 8 -Xlint:-options -cp $cp -d .local/classes src/Agent.java src/Grid.java
+    & "$Jdk\bin\javac.exe" --release 8 -Xlint:-options -cp $cp -d .local/classes src/Agent.java src/Grid.java src/Options.java
     if ($LASTEXITCODE) { throw 'Compile failed' }
     Set-Content .local/manifest "Premain-Class: Agent`r`n" -Encoding ascii
     & "$Jdk\bin\jar.exe" cfm $jar .local/manifest -C .local/classes .
@@ -16,4 +16,8 @@ try {
     if ($LASTEXITCODE) { throw 'Test compile failed' }
     & "$Game\jre\bin\java.exe" -Xverify:all "-javaagent:$jar" -cp ".local;$cp" com.zarkonnen.airships.Smoke
     if ($LASTEXITCODE) { throw 'Verification failed' }
+    foreach ($phase in 'save','reload') {
+        & "$Game\jre\bin\java.exe" "-Dairships.grid.file=.local/smoke.properties" "-javaagent:$jar" -cp ".local;$cp" com.zarkonnen.airships.Smoke $phase
+        if ($LASTEXITCODE) { throw "Preference check failed during $phase" }
+    }
 } finally { Pop-Location }

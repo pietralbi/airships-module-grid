@@ -44,11 +44,13 @@ public final class Agent implements ClassFileTransformer {
                 replace(b, draw+1542, draw+1556, 25,17,184,4,233,58,17,21,5,16,64,100);
                 // Fit artwork before the native renderer draws external parts.
                 replace(b,draw+267,draw+275,44,24,10,184,4,245);
-                // Keep native button hooks and tooltips on the same coordinates.
-                replace(b,draw+2060,draw+2074,21,4,184,4,237,54,4);
-                for (int site : new int[]{2137,2210,2329}) {
-                    replace(b,draw+site,draw+site+12,21,20,184,4,249,54,20,184,4,253,54,4);
+                // Selected-item controls are drawn in the toolbar. Preserve the
+                // native predicates outside the grid and the tile's Replace action.
+                for (int site : new int[]{2079,2152,2225}) {
+                    int target=site==2079 ? 1261 : site==2152 ? 1273 : 1277;
+                    replace(b,draw+site,draw+site+3,184,target>>8,target);
                 }
+                replace(b,draw+2060,draw+2074,21,4,184,5,1,54,4);
                 // Extend the native click rectangle and both tooltip branches.
                 replace(b,draw+1239,draw+1247,184,4,241,96);
                 replace(b,draw+1886,draw+1892,184,4,241);
@@ -65,7 +67,7 @@ public final class Agent implements ClassFileTransformer {
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
             DataOutputStream out = new DataOutputStream(buf);
             out.write(b, 0, 8);
-            out.writeShort(base+(labels ? 30 : info ? 6 : 10));
+            out.writeShort(base+(labels ? 34 : info ? 6 : 10));
             int end = info ? 5720 : labels ? 18811 : 13111;
             out.write(b, 10, end-10);
             out.writeByte(1); out.writeUTF(PKG + "Grid");
@@ -81,11 +83,13 @@ public final class Agent implements ClassFileTransformer {
                 method(out,846,"editorKeys","(Lcom/zarkonnen/catengine/Input;)Z");
             } else if (labels) {
                 method(out,1254,"price","(Ljava/lang/String;)Ljava/lang/String;");
-                method(out,1258,"buttonTop","(I)I");
+                String predicate="(Ljava/lang/Object;Ljava/lang/Object;)Z";
+                method(out,1258,"inlineFlip",predicate);
                 method(out,1262,"extent","(I)I");
                 method(out,1266,"scaleArt","(L"+PKG+"MyDraw;D)V");
-                method(out,1270,"nextX","(I)I");
-                method(out,1274,"nextY","()I");
+                method(out,1270,"inlineVertical",predicate);
+                method(out,1274,"inlineVariant",predicate);
+                method(out,1278,"buttonTop","(I)I");
             }
             out.write(b, end, b.length-end);
             if (labels) System.setProperty("airships.grid.labelsReady","true");
