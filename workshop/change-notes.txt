@@ -1,1 +1,1 @@
-0.2.1 adds a dedicated setup wizard. Install Airships Mod Loader (AML) 0.1.4 first. Module Grid does not include AML.
+0.2.2 updates setup and instructions for Launch game in AML 0.1.6. Editor behavior is unchanged.

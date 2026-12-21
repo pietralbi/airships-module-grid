@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 $Game=Find-AirshipsGame -Game $Game
 $root=(New-Item -ItemType Directory "$PSScriptRoot\..\.local\native test $([guid]::NewGuid())").FullName
 try {
-    Expand-Archive -LiteralPath "$PSScriptRoot\..\.local\ModuleGrid-0.2.1-windows.zip" -DestinationPath "$root\kit"
+    Expand-Archive -LiteralPath "$PSScriptRoot\..\.local\ModuleGrid-0.2.2-windows.zip" -DestinationPath "$root\kit"
     $copy=(New-Item -ItemType Directory "$root\game").FullName
     foreach ($part in 'Airships.exe','Airships.json','jre','lib','asplit-A.zip','asplit-B.zip') {
         Copy-Item -LiteralPath "$Game\$part" -Destination $copy -Recurse
@@ -14,7 +14,7 @@ try {
     $base.vmArgs=@('-Xmx4G','-Dsteam=true')
     $base | ConvertTo-Json | Set-Content $path -Encoding ASCII
     $aml="$copy\AML"
-    Expand-Archive -LiteralPath "$AmlRelease\AML-0.1.4-windows.zip" -DestinationPath "$root\loader"
+    Expand-Archive -LiteralPath "$AmlRelease\AML-0.1.6-windows.zip" -DestinationPath "$root\loader"
     function Invoke-Setup($action) {
         & "$root\loader\AML.ps1" -Game $copy -InstallParent $root -Action $action -Mod modulegrid.jar
     }

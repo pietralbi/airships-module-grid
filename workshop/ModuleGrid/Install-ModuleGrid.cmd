@@ -1,10 +1,10 @@
 @echo off
 setlocal DisableDelayedExpansion
-set "AML_ARCHIVE=%~dp0ModuleGrid-0.2.1-windows.zip"
-set "AML_SHA256=946ab4ae03e98290c49a16104e58c9fb59f43e7068c257f4be3461d1c950cb45"
+set "AML_ARCHIVE=%~dp0ModuleGrid-0.2.2-windows.zip"
+set "AML_SHA256=965802d5740661ffc236a67c73fa2edae70058f073d35476a494e0fecf4c0680"
 set "AML_CHECK_ONLY="
 if /i "%~1"=="/check" set "AML_CHECK_ONLY=1"
-echo Checking and unpacking ModuleGrid-0.2.1-windows.zip...
+echo Checking and unpacking ModuleGrid-0.2.2-windows.zip...
 "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command ^
  "$ErrorActionPreference='Stop'; try {" ^
  "$dir=Join-Path ([IO.Path]::GetTempPath()) ('AML-'+[guid]::NewGuid());" ^

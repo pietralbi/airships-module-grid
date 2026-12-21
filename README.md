@@ -12,15 +12,15 @@ Open either screenshot for a full-size view. The examples show different designs
 
 ## Play on Windows
 
-**Install Airships Mod Loader (AML) 0.1.4 first. Module Grid does not include AML.** [Download AML](https://github.com/pietralbi/AirshipsModLoader/releases/latest)
+**Install Airships Mod Loader (AML) first. We recommend 0.1.6. Module Grid does not include AML.** [Download AML](https://github.com/pietralbi/AirshipsModLoader/releases/latest)
 
 Airships: Conquer the Skies 1.2.15.3 on Steam for Windows and permission to modify the game folder. No separate Java installation is required. Airships includes Java 8. No JDK or Python needed.
 
 ## Installation
 
-1. Close Airships and download **ModuleGrid-0.2.1-windows.zip** from the [release page](https://github.com/pietralbi/airships-module-grid/releases/tag/v0.2.1).
-2. Extract the entire ModuleGrid-0.2.1-windows.zip to a writable folder and run ModuleGrid.cmd.
-3. If AML is missing, choose Get Airships Mod Loader. Extract the AML Windows ZIP, run AML.cmd, complete setup and return to Check again. Choose Install or Update / Reinstall. Disabled mods stay disabled. Launch from Steam and open the Airship Editor.
+1. Close Airships and download **ModuleGrid-0.2.2-windows.zip** from the [release page](https://github.com/pietralbi/airships-module-grid/releases/tag/v0.2.2).
+2. Extract the entire ModuleGrid-0.2.2-windows.zip to a writable folder and run ModuleGrid.cmd.
+3. If AML is missing, choose Get Airships Mod Loader. Extract the AML Windows ZIP, run AML.cmd, complete setup and return to Check again. Choose Install or Update / Reinstall. Disabled mods stay disabled. Use Launch game in AML 0.1.6 or Play in Steam. Open the Airship Editor.
 
 ## Management and removal
 
@@ -28,11 +28,13 @@ Close Airships before changes. Run AML.cmd beside Airships.exe to manage mods. S
 
 ![Setup when AML is missing](workshop/gallery/05-install.png)
 
+![Module Grid ready to launch](workshop/gallery/06-manager.png)
+
 ## Controls
 
 Search and Remove Module share a row. Select a slope to see its name and all three actions underneath. The top bar arrows adjust sidebar width, while minus and plus change the grid density. Hover for the current values.
 
-[![Selected slope with horizontal flip, vertical flip and variant buttons above the four-column grid](docs/images/selection.jpg)](docs/images/selection.jpg)
+[![Selected slope with horizontal flip, vertical flip and variant buttons above the four-column grid](workshop/gallery/04-selection.jpg)](workshop/gallery/04-selection.jpg)
 
 | Action | Mouse | Default keys |
 | --- | --- | --- |
@@ -51,7 +53,7 @@ Windows build 25532066 uses Packr and Java 8. AML adds one agent to Airships.jso
 
 ## Build from source
 
-Use JDK 21, Python 3.13, PowerShell and a local Steam installation. Set AML_RELEASE to the folder containing the pinned aml-api.jar and AML-0.1.4-windows.zip from the separate AML build. Set `JAVA_HOME` to the JDK directory. From the repository root, run the following with Airships closed.
+Use JDK 21, Python 3.13, PowerShell and a local Steam installation. Set AML_RELEASE to the folder containing the pinned aml-api.jar and AML-0.1.6-windows.zip from the separate AML build. Set `JAVA_HOME` to the JDK directory. From the repository root, run the following with Airships closed.
 
 ```powershell
 .\scripts\build.ps1

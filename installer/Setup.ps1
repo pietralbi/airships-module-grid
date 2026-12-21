@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 . "$PSScriptRoot\steam.ps1"
 . "$PSScriptRoot\Wizard.ps1"
 $product='Module Grid'
-$release='0.2.1'
+$release='0.2.2'
 function Stop-Plan($title,$message) {
     @{Blocked=$true;Button='Check again';Title=$title;Detail="$message`r`n`r`nModule Grid does not include AML. After fixing this, choose Check again."}
 }
@@ -19,7 +19,7 @@ function Invoke-Import($mode) {
 }
 function Get-SetupPlan {
     if (![IO.File]::Exists("$root\installation.txt")) {
-        return Stop-Plan 'Airships Mod Loader is not installed' 'Install AML 0.1.4 first. Download the Windows ZIP, extract it, run AML.cmd and choose Install.'
+        return Stop-Plan 'Airships Mod Loader is not installed' 'Install AML 0.1.6 first. Download the Windows ZIP, extract it, run AML.cmd and choose Install.'
     }
     $state=[IO.File]::ReadAllLines("$root\installation.txt")
     if ($state.Length -lt 3 -or $state[0] -ne "$gamePath\Airships.json") {
@@ -48,7 +48,8 @@ function Get-SetupPlan {
     $mode=Invoke-Import Check
     $button=if ($mode -eq 'Install') { 'Install' } else { 'Update / Reinstall' }
     $detail="Close Airships. Setup will install Module Grid $release into the game below. Your AML installation and preferences will be kept."
-    $finish='Launch Airships through Steam and open the Airship Editor to see the grid.'
+    $finish='Use Play in Steam and open the Airship Editor to see the grid.'
+    if ($version -ge [version]'0.1.6') { $finish='Choose Open Mod Manager, then Launch game. Open the Airship Editor to see the grid.' }
     if ($mode -eq 'Disabled') {
         $detail='Module Grid is disabled. Setup will update its files and leave it disabled. Close Airships before continuing.'
         $finish='Module Grid is still disabled. Open Mod Manager and check Module Grid to enable it.'

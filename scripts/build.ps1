@@ -2,10 +2,10 @@ param([string]$Game,[string]$Jdk=$env:JAVA_HOME,[string]$Aml=$env:AML_RELEASE)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot\steam.ps1"
 $Game=Find-AirshipsGame -Game $Game
-if (!$Aml) { $Aml="$PSScriptRoot\..\.local\aml-0.1.4" }
+if (!$Aml) { $Aml="$PSScriptRoot\..\.local\aml-0.1.6" }
 if (!$Jdk) { $Jdk='C:\Program Files\Wolfram Research\Wolfram\14.2\SystemFiles\Java\Windows-x86-64' }
 $api="$Aml\aml-api.jar"
-if ((Get-FileHash -LiteralPath $api).Hash -ne 'ee9bd731d91517c8da099b62ef22a0511fc7631b54b223c912494f27b5ed566a') { throw 'Expected AML API 0.1.4' }
+if ((Get-FileHash -LiteralPath $api).Hash -ne 'ee9bd731d91517c8da099b62ef22a0511fc7631b54b223c912494f27b5ed566a') { throw 'Expected AML API 0.1.6' }
 Push-Location "$PSScriptRoot\.."
 try {
     $out=[IO.Directory]::CreateDirectory("$pwd\.local\grid-build").FullName
