@@ -16,6 +16,19 @@ Open either screenshot for a full-size view. The examples show different designs
 
 Requires the Steam version of Airships. Tested with **v1.2.15.3 · Steam build 25532066**. The launcher uses the game's bundled Java runtime.
 
+### Script installer
+
+Close Airships and leave Steam running. Choose one option.
+
+- **Standalone** — Save [Install-ModuleGrid.ps1](workshop/ModuleGrid/Install-ModuleGrid.ps1) using GitHub’s Download raw file button. Review it, open PowerShell in that folder and run **.\Install-ModuleGrid.ps1**. Confirm the GitHub download when prompted.
+- **Workshop package** — After sync, quit Airships. Open %APPDATA%\AirshipsGame\steam\mods and search for **Install-ModuleGrid.cmd**. Double-click it in place. The package includes the release for offline installation.
+
+The installer verifies SHA-256, finds the game through Steam and installs the launcher under **%LOCALAPPDATA%\Airships Module Grid**. Open the **Airships Module Grid** desktop shortcut to play. If detection fails, pass -Game with the full game folder in quotes. The installer respects Windows script policy.
+
+Run the new installer after updates. Settings carry over between installer-managed versions. To uninstall, close Airships and remove the shortcut and installation folder, including its settings. Unsubscribe separately if applicable.
+
+### Portable ZIP
+
 1. Close Airships and leave Steam running.
 2. Download the Windows ZIP above and extract the whole archive into a writable folder. Keep the included `.local` and `scripts` folders together.
 3. Double-click **Play.cmd**. Open **Design & Fight → Airship Editor** and look for the column controls in the top bar.

@@ -1,4 +1,4 @@
-First Workshop package for Windows beta 2. Includes the same ZIP as GitHub v0.1.0-beta.2. Manual setup required.
+First Workshop package for Windows beta 2. Includes the same ZIP as GitHub v0.1.0-beta.2. Run Install-ModuleGrid.cmd in place to verify and install the launcher and create a desktop shortcut.
 
 - Browse modules in an adjustable grid with prices and hover details.
 - Resize the sidebar independently and save both preferences.

@@ -1,5 +1,9 @@
 {
   "id": "pietralbi-airships-module-grid",
-  "name": {"en": "Airships Module Grid [Windows | Manual Install]"},
-  "description": {"en": "Browse parts by shape and price. Adjustable columns, a resizable sidebar and flip controls for the selected part. Windows Steam edition. Manual setup required. Subscribing downloads a ZIP containing a separate Java agent and launcher. Start Airships normally once to sync, then quit. Open %APPDATA%\\AirshipsGame\\steam\\mods and search for Airships-Module-Grid*.zip. Extract it to a new folder outside the game and start Play.cmd with Steam running. Read INSTALL.txt before launching. The in-game mod toggle alone cannot activate the grid."}
+  "name": {
+    "en": "Airships Module Grid [Windows | Installer]"
+  },
+  "description": {
+    "en": "Browse by shape and price, resize the sidebar and adjust columns independently. Windows Steam edition. After subscription sync, quit Airships. Open %APPDATA%\\AirshipsGame\\steam\\mods and search for Install-ModuleGrid.cmd. Review INSTALL.txt and double-click the installer. Use the Airships Module Grid desktop shortcut with Steam running. The Mods checkbox alone cannot load the Java agent."
+  }
 }
