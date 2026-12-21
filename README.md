@@ -6,7 +6,7 @@ Browse ship parts by shape and price in **Airships: Conquer the Skies**. This un
 
 | Before · Original list | After · Four-column grid |
 | --- | --- |
-| [![Original editor with Resources expanded and one module per row](docs/images/original.png)](docs/images/original.png) | [![Modified editor showing Command and Crew and Lift modules in four columns with prices](docs/images/grid.jpg)](docs/images/grid.jpg) |
+| [![Original editor with Resources expanded and one module per row](docs/images/before.png)](docs/images/before.png) | [![Modified editor showing Command and Crew and Lift modules in four columns with prices](docs/images/after.png)](docs/images/after.png) |
 
 Open either screenshot for a full-size view. The examples show different designs and categories. In the grid, each tile keeps the price in the upper right. Hover for the full name and stats. Select a part to see its available flip and variant buttons below Search.
 
