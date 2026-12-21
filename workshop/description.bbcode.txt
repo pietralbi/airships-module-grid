@@ -1,4 +1,4 @@
-[b]Windows Steam edition • One-time setup • 0.2.0[/b]
+[b]Windows Steam edition â€¢ One-time setup â€¢ 0.2.0[/b]
 
 Find a part by its shape, check the price in the corner, then select it to flip it or change its variant. Airships Module Grid turns the ship editor's module list into a grid with up to eight columns. You can give the sidebar more room without changing the number of columns.
 
@@ -9,15 +9,20 @@ Find a part by its shape, check the price in the corner, then select it to flip 
 [*][b]Subscribe and sync.[/b] Launch Airships normally from Steam. Let your subscribed mods finish syncing, then close Airships and leave Steam running.
 [*][b]Find the installer.[/b] Press Win + R, paste the path below and press Enter. Search that folder and its subfolders for [b]ModuleGrid-0.2.0-windows.zip[/b]. Read INSTALL.txt beside the installer.
 [code]%APPDATA%\AirshipsGame\steam\mods[/code]
-[*][b]Install and launch.[/b] Extract the ZIP, run AML.cmd and choose Install / Update. Click Play in Steam and open Design & Fight → Airship Editor.
+[*][b]Install and launch.[/b] Extract the ZIP, run AML.cmd and choose Install / Update. Click Play in Steam and open Design & Fight â†’ Airship Editor.
 [/list]
 
 [h2]In the editor[/h2]
 [list]
 [*]Use the top arrows or Page Down / Page Up to narrow or widen the sidebar in 1% steps.
-[*]Use minus and plus for 1–8 columns. Hover to check the current settings. The grid fits fewer columns if space is tight.
+[*]Use minus and plus for 1â€“8 columns. Hover to check the current settings. The grid fits fewer columns if space is tight.
 [*]Hover over a part for its name and stats. Press Enter to search or K to toggle removal.
 [*]Select a part to see its available actions below Search. X flips horizontally, C flips vertically and N cycles variants.
 [/list]
 [h2]Updates and removal[/h2]
 Close Airships and rerun the installer after updates. See INSTALL.txt for Disable and Uninstall. Uninstall before unsubscribing.
+
+[h2]GitHub[/h2]
+[url=https://github.com/pietralbi/airships-module-grid/releases/tag/v0.2.0]https://github.com/pietralbi/airships-module-grid/releases/tag/v0.2.0[/url]
+[url=https://github.com/pietralbi/airships-module-grid]https://github.com/pietralbi/airships-module-grid[/url]
+[url=https://github.com/pietralbi/AirshipsModLoader]https://github.com/pietralbi/AirshipsModLoader[/url]
