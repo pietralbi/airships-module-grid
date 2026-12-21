@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\steam.ps1"
 $Game = Find-AirshipsGame -Game $Game
 Write-Host "Airships folder: $Game"
-$jar = (Resolve-Path "$PSScriptRoot\..\.local\grid.jar").Path
+$jar = (Resolve-Path "$PSScriptRoot\..\.local\grid-build\aml-loader.jar").Path
 $start = New-Object System.Diagnostics.ProcessStartInfo
 $config = Get-Content -Raw -LiteralPath (Join-Path $Game 'Airships.json') | ConvertFrom-Json
 $start.FileName = Join-Path $Game "$($config.jrePath)\bin\java.exe"
@@ -30,12 +30,11 @@ if ($Check) {
     $classpath += ";$(Split-Path $jar)"
     $main = 'SteamCheck'
 }
-$prefs = Join-Path (Split-Path $jar) 'selector.properties'
 $override = if ($PSBoundParameters.ContainsKey('PanelPercent')) { "-Dairships.grid.percent=$PanelPercent" } else { '' }
-$start.Arguments = "$($config.vmArgs -join ' ') $override `"-Dairships.grid.file=$prefs`" `"-javaagent:$jar`" -cp `"$classpath`" $main"
+$config.vmArgs = @($config.vmArgs | Where-Object { $_ -notlike '-javaagent:*\Airships Module Grid\grid.jar=packr' -and $_ -notlike '-javaagent:*\aml-loader.jar' })
+$start.Arguments = "$($config.vmArgs -join ' ') $override `"-javaagent:$jar`" -cp `"$classpath`" $main"
 $process = [System.Diagnostics.Process]::Start($start)
 if ($Check -or $process.WaitForExit(5000)) {
     $process.WaitForExit()
-    if ($process.ExitCode -eq 42) { throw 'Incompatible editor classes. Start normally through Steam and check GitHub for a newer Module Grid release.' }
     if ($process.ExitCode) { throw "Preview failed (exit $($process.ExitCode)). Check that Steam is signed in and running." }
 }

@@ -19,8 +19,8 @@ Names below are in com.zarkonnen.airships unless indicated. Input and Hooks are 
 
 ## Prototype and implementation plan
 
-1. The agent redirects only the two calls in EditPalettePanel from asplit-A.zip. It checks the original class digest before using fixed offsets. Unknown palette bytes leave the class unchanged. Other dependencies can still change independently. Direct archive edits complicate Steam updates and rollback. Shipping a replacement class would include game code. A runtime agent keeps all changes in memory.
-2. Grid packs up to eight modules per row with full-width headers. Options places Search and Remove side by side. Grid.removeRow uses the original Remove position for the selected module and its actions, below the text field when search is open. Options registers four native icon buttons per UniScreen using the toolbar arrows and fleet editor icons. The agent redirects canFlip, canFlipVertically and canVary during tile drawing. Options builds an entry for the current placement tool using the panel, screen and ship from the Search callback, then reuses those native predicates and EditMode$1$3 through $5 callbacks. Replace remains on eligible target tiles. The stats panel uses 1.25 line spacing for text, hover regions and height calculations.
+1. ModuleGridMod redirects only the two calls in EditPalettePanel from asplit-A.zip. It checks the original class digest before using fixed offsets. Unknown palette bytes leave the class unchanged. Other dependencies can still change independently. Direct archive edits complicate Steam updates and rollback. Shipping a replacement class would include game code. A runtime agent keeps all changes in memory.
+2. Grid packs up to eight modules per row with full-width headers. Options places Search and Remove side by side. Grid.removeRow uses the original Remove position for the selected module and its actions, below the text field when search is open. Options registers four native icon buttons per UniScreen using the toolbar arrows and fleet editor icons. ModuleGridMod redirects canFlip, canFlipVertically and canVary during tile drawing. Options builds an entry for the current placement tool using the panel, screen and ship from the Search callback, then reuses those native predicates and EditMode$1$3 through $5 callbacks. Replace remains on eligible target tiles. The stats panel uses 1.25 line spacing for text, hover regions and height calculations.
 3. Check additional GUI scales, locked indicators and keyboard navigation. Profile row measurement before caching. Replace build-specific offsets with descriptor-based ASM matching before public release.
 
 ## Verification
@@ -36,4 +36,16 @@ Manual checks still pending
 
 ## Resizing and artwork
 
-The agent replaces EditInfoPanel.draw offsets 497–502 with Grid.panelWidth(int), retaining the two native minimums. EditPalettePanel reads EditInfoPanel.myWidth for rendering, input and scrolling. Width changes use Input.keyPressed in EditPalettePanel.tick, preserving the original SPACE check. Grid.Fit compares full-height space beside the price with space beneath it and uses whichever permits a larger uniform scale. Smoke tests exercise these calculations with synthetic sizes. Use scripts/build.ps1 -Staged to test without replacing a running preview jar.
+ModuleGridMod replaces EditInfoPanel.draw offsets 497–502 with Grid.panelWidth(int), retaining the two native minimums. EditPalettePanel reads EditInfoPanel.myWidth for rendering, input and scrolling. Width changes use Input.keyPressed in EditPalettePanel.tick, preserving the original SPACE check. Grid.Fit compares full-height space beside the price with space beneath it and uses whichever permits a larger uniform scale. Smoke tests exercise these calculations with synthetic sizes. Close developer previews before rebuilding.
+
+## AML integration
+
+Only AML owns premain and Packr class visibility. ModuleGridMod implements
+AirshipsMod, validates all three original resources and registers itself for
+each internal class name. It checks bytes again during dispatch. A previous
+transform can invalidate offsets. Avoid overlapping patches on those classes.
+
+The release consumes a pinned standalone AML ZIP and API. Update scripts/aml.sha256
+and the API hash in scripts/build.ps1 only after testing a new AML release.
+Bundle metadata migrates the beta 3 argument and selector preferences while
+leaving the old installation files for recovery. Never run both injectors.

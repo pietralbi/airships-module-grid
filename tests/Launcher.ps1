@@ -15,10 +15,13 @@ if ((Find-AirshipsGame -Game $Game -SteamRoots $steam) -ne $Game) { throw 'Incor
 $bad = Join-Path $folder 'com\zarkonnen\airships'
 New-Item -ItemType Directory -Force $bad | Out-Null
 'unsupported' | Set-Content "$bad\EditInfoPanel.class"
-$jar = (Resolve-Path "$PSScriptRoot\..\.local\staged.jar").Path
-$java = Join-Path $Game 'jre\bin\java.exe'
-foreach ($cp in @($folder,"$folder;$Game\asplit-A.zip;$Game\asplit-B.zip")) {
-    & $java "-javaagent:$jar" -cp $cp DoesNotRun
-    if ($LASTEXITCODE -ne 42) { throw 'Expected compatibility check to stop the launch' }
+$build=(Resolve-Path "$PSScriptRoot\..\.local\grid-build").Path
+New-Item -ItemType Directory "$test\mods" | Out-Null
+Copy-Item "$build\aml-loader.jar" $test.FullName
+Copy-Item "$build\mods\modulegrid.jar" "$test\mods"
+$java=Join-Path $Game 'jre\bin\java.exe'
+& $java "-javaagent:$test\aml-loader.jar" -cp "$folder;$Game\asplit-A.zip;$Game\asplit-B.zip" -version
+if ($LASTEXITCODE -or !(Select-String -Path "$test\logs\aml-0.log" -Pattern 'Unsupported version of .*EditInfoPanel')) {
+    throw 'Expected a logged rejection and normal JVM startup'
 }
-Write-Host 'Library detection, explicit override, missing and changed class checks passed.'
+Write-Host 'Library detection, explicit override and incompatible editor checks passed.'

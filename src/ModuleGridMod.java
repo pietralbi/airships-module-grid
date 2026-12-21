@@ -1,30 +1,25 @@
+package modulegrid;
 import java.io.*;
 import java.lang.instrument.*;
 import java.security.*;
 import java.math.BigInteger;
 
-public final class Agent implements ClassFileTransformer {
+public final class ModuleGridMod implements aml.api.AirshipsMod, ClassFileTransformer {
     static final String PKG = "com/zarkonnen/airships/";
     static final String TARGET = PKG + "EditPalettePanel";
     static final String MODE = PKG + "EditMode$1";
     static final String INFO_HASH = "8783f1c1b8a1eea81def96bbb49aab57ea3e30ee61ebdf81b8dbb5968647bcb4";
     static final String MODE_HASH = "677dc88ac0fb25c453f4032559014a3f14b6f104d23837fca78036008c7e1efd";
     static final String HASH = "c75b2dc096b6b8db540fef9f8e4ce786f7b9ad789516b1072120005903efc988";
-    public static void premain(String args, Instrumentation inst) {
-        // Check the entire patch set before registering any transformation.
-        try {
-            verify(TARGET,HASH);
-            verify(MODE,MODE_HASH);
-            verify(PKG+"EditInfoPanel",INFO_HASH);
-        } catch (Exception e) {
-            System.err.println("Module Grid compatibility check failed: "+e.getMessage());
-            System.exit(42);
-            return;
-        }
-        System.out.println("All three editor classes match the supported build.");
-        inst.addTransformer(new Agent());
+    public void initialize(aml.api.ModContext context) throws Exception {
+        verify(TARGET,HASH);
+        verify(MODE,MODE_HASH);
+        verify(PKG+"EditInfoPanel",INFO_HASH);
+        System.setProperty("airships.grid.file", context.configDirectory().resolve("selector.properties").toString());
+        context.register(TARGET,this);
+        context.register(MODE,this);
+        context.register(PKG+"EditInfoPanel",this);
     }
-
     private static void verify(String name,String expected) throws Exception {
         try (InputStream in=ClassLoader.getSystemResourceAsStream(name+".class")) {
             if (in==null) throw new IOException("Missing "+name);
@@ -131,8 +126,7 @@ public final class Agent implements ClassFileTransformer {
             System.err.println(info ? "Resizable panel installed" : labels ? "Grid label guard installed" : "Grid palette transformed");
             return buf.toByteArray();
         } catch (Exception e) {
-            e.printStackTrace();
-            return null;
+            throw new IllegalStateException(e);
         }
     }
     private static void replace(byte[] b, int start, int end, int... code) {

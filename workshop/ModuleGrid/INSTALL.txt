@@ -1,61 +1,9 @@
-AIRSHIPS MODULE GRID    |    WINDOWS    |    BETA 2
-Unofficial editor extension by pietralbi
-Tested on Airships: Conquer the Skies v1.2.15.3, Steam build 25532066
+Extract ModuleGrid-0.2.0-windows.zip to a writable folder.
+Close Airships. Run AML.cmd and choose Install / Update, then Play in Steam.
+Only install Java mods you trust. They run with your Windows account permissions.
+The manager works outside the game. Select modulegrid to disable or remove
+just this mod. Keep AML installed for other mods. See README.md in the ZIP
+for recovery. Updating preserves disabled status and mod settings.
+CLI alternative: AML.cmd -Action Install
 
-WINDOWS SETUP
-
-1. Subscribe, launch Airships through Steam and wait for mods to sync.
-   Close Airships and leave Steam running.
-2. Press Win+R and open %APPDATA%\AirshipsGame\steam\mods
-   Search the folder and subfolders for Install-ModuleGrid.cmd.
-3. Review the scripts and double-click Install-ModuleGrid.cmd in place.
-   Launch the Airships Module Grid desktop shortcut and open
-   Design & Fight > Airship Editor. The Mods checkbox alone cannot
-   load this extension.
-
-The command file runs Install-ModuleGrid.ps1 with Windows PowerShell.
-It checks the adjacent package against the SHA-256 below before extracting
-it to %LOCALAPPDATA%\Airships Module Grid\v0.1.0-beta.2
-If the package is missing, it asks before downloading it from GitHub.
-Steam library records locate the game even on a different drive.
-
-WHAT RUNS
-Play.cmd starts a PowerShell launcher. It finds Airships in your Steam
-libraries and starts the game's own Java runtime with a Java agent.
-The agent checks three editor classes and changes them in memory. It
-does not overwrite game files. No admin access or extra JDK is required.
-Only run files you trust. If Windows blocks the script, review its
-contents and local policy. Do not disable system protection.
-
-PACKAGE CHECKSUM (verified automatically)
-Expected SHA-256
-6546a691724a07025de1ae6f3c0fb65a11af04f889ac7b9863202718de07c61f
-Compare with the independently published release before running.
-https://github.com/pietralbi/airships-module-grid/releases/tag/v0.1.0-beta.2
-
-CONTROLS
-Top arrows or Page Down / Page Up    Narrow or widen in 1% steps
-Minus and plus                       Request 1 to 8 columns
-Hover a tile                         See name and stats
-Enter / K                            Search / remove module
-X / C / N                            Flip across / flip vertically / variant
-Only actions supported by the selected part appear. Hover over the
-top controls for width and column counts. Settings persist locally.
-
-TROUBLESHOOTING
-If detection fails, open PowerShell beside the installer and specify
-the folder shown by Steam's Browse local files command, for example
-.\Install-ModuleGrid.cmd -Game "D:\SteamLibrary\steamapps\common\Airships Conquer the Skies"
-With Steam signed in and Airships closed, run .\Play.cmd -Check from
-the installed version folder to check compatibility. If rejected,
-use normal Steam launch and check for a new release.
-https://github.com/pietralbi/airships-module-grid/issues
-
-UPDATE OR REMOVE
-Run the installer again after Workshop updates. New versions copy layout
-settings from a prior installer-managed version. For a previous manual
-install, copy .local\selector.properties yourself with the game closed.
-Start normally from Steam for the original editor. To uninstall, close
-Airships, remove the desktop shortcut and %LOCALAPPDATA%\Airships Module Grid
-(including saved layout settings), then unsubscribe. Unsubscribing alone
-leaves the installed launcher in place.
+After installation open AML.cmd beside Airships.exe to manage your mods.

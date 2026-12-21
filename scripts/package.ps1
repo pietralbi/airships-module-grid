@@ -1,24 +1,11 @@
-param([string]$Game,
-      [string]$Jdk = $env:JAVA_HOME)
-$ErrorActionPreference = 'Stop'
-& "$PSScriptRoot\build.ps1" -Game $Game -Jdk $Jdk -Staged
-$root = (Resolve-Path "$PSScriptRoot\..\.local").Path
-$stage = (New-Item -ItemType Directory -Path "$root\$([guid]::NewGuid())").FullName
-New-Item -ItemType Directory "$stage\scripts","$stage\.local" | Out-Null
-Copy-Item "$PSScriptRoot\preview.ps1","$PSScriptRoot\steam.ps1" "$stage\scripts"
-Copy-Item "$root\staged.jar" "$stage\.local\grid.jar"
-Copy-Item "$root\SteamCheck.class" "$stage\.local"
-Copy-Item "$PSScriptRoot\..\docs\PLAY.txt" "$stage\PLAY.txt"
-@"
-@echo off
-powershell.exe -NoProfile -File "%~dp0scripts\preview.ps1" %*
-if errorlevel 1 (
-    pause
-    exit /b 1
-)
-"@ | Set-Content "$stage\Play.cmd" -Encoding ASCII
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zip = "$root\Airships-Module-Grid-v0.1.0-beta.2-windows.zip"
-if (Test-Path -LiteralPath $zip) { throw "Move the existing ZIP before repackaging: $zip" }
-[IO.Compression.ZipFile]::CreateFromDirectory($stage,$zip)
-Get-FileHash -Algorithm SHA256 -LiteralPath $zip
+param([string]$Game,[string]$Jdk=$env:JAVA_HOME,[string]$Aml=$env:AML_RELEASE)
+$ErrorActionPreference='Stop'
+& "$PSScriptRoot\build.ps1" -Game $Game -Jdk $Jdk -Aml $Aml
+Copy-Item "$PSScriptRoot\..\.local\ModuleGrid-0.2.0-windows.zip" "$PSScriptRoot\..\workshop\ModuleGrid"
+Write-Host 'ModuleGrid 0.2.0 packaged with AML 0.1.3'
+$workshop=(Resolve-Path "$PSScriptRoot\..\workshop").Path
+Get-ChildItem -LiteralPath $workshop -File -Recurse |
+    Where-Object Name -ne 'SHA256SUMS.txt' | Sort-Object FullName |
+    ForEach-Object {
+        (Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant()+'  '+$_.FullName.Substring($workshop.Length+1).Replace('\','/')
+    } | Set-Content "$workshop\SHA256SUMS.txt" -Encoding ASCII

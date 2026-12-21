@@ -4,6 +4,6 @@
     "en": "Airships Module Grid [Windows | Installer]"
   },
   "description": {
-    "en": "Browse by shape and price, resize the sidebar and adjust columns independently. Windows Steam edition. After subscription sync, quit Airships. Open %APPDATA%\\AirshipsGame\\steam\\mods and search for Install-ModuleGrid.cmd. Review INSTALL.txt and double-click the installer. Use the Airships Module Grid desktop shortcut with Steam running. The Mods checkbox alone cannot load the Java agent."
+    "en": "Browse by shape and price, resize the sidebar and adjust columns independently. Windows Steam edition. After subscription sync, quit Airships. Open %APPDATA%\\AirshipsGame\\steam\\mods and find ModuleGrid-0.2.0-windows.zip. Extract it and run AML.cmd, then choose Install / Update. Launch Airships normally from Steam. The Mods checkbox alone cannot load the Java agent."
   }
 }

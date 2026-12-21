@@ -46,5 +46,5 @@ function Find-AirshipsGame {
             return (Resolve-Path -LiteralPath $candidate).Path
         }
     }
-    throw 'Airships was not found. In Steam, browse local files and pass the folder to Play.cmd -Game "path".'
+    throw 'Airships was not found. In Steam, browse local files and pass the folder to AML.cmd -Game "path".'
 }
