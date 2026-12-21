@@ -1,1 +1,1 @@
-0.2.0 moves editor patches into an AML mod. Extract the ZIP and use AML.cmd to install or manage it.
+0.2.1 adds a dedicated setup wizard. Install Airships Mod Loader (AML) 0.1.4 first. Module Grid does not include AML.

@@ -1,1 +1,1 @@
-Airships Module Grid [Windows | Installer]
+Airships Module Grid [Requires AML]

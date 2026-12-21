@@ -47,5 +47,4 @@ transform can invalidate offsets. Avoid overlapping patches on those classes.
 
 The release consumes a pinned standalone AML ZIP and API. Update scripts/aml.sha256
 and the API hash in scripts/build.ps1 only after testing a new AML release.
-Bundle metadata migrates the beta 3 argument and selector preferences while
-leaving the old installation files for recovery. Never run both injectors.
+The AML ZIP supplies the test loader only. Setup checks the installed loader and calls aml.ModImport in the installed manager. Module Grid does not edit Airships.json.

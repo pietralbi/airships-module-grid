@@ -12,7 +12,21 @@ Open either screenshot for a full-size view. The examples show different designs
 
 ## Play on Windows
 
-Extract the Module Grid 0.2.0 ZIP, close Airships, run **AML.cmd** and select **Install / Update**. The package includes Airships Mod Loader 0.1.3. Only install Java mods you trust. Launch from Steam. See [installation and recovery](workshop/ModuleGrid/INSTALL.txt) for updates, disable, enable and uninstall.
+**Install Airships Mod Loader (AML) 0.1.4 first. Module Grid does not include AML.** [Download AML](https://github.com/pietralbi/AirshipsModLoader/releases/latest)
+
+Airships: Conquer the Skies 1.2.15.3 on Steam for Windows and permission to modify the game folder. No separate Java installation is required. Airships includes Java 8. No JDK or Python needed.
+
+## Installation
+
+1. Close Airships and download **ModuleGrid-0.2.1-windows.zip** from the [release page](https://github.com/pietralbi/airships-module-grid/releases/tag/v0.2.1).
+2. Extract the entire ModuleGrid-0.2.1-windows.zip to a writable folder and run ModuleGrid.cmd.
+3. If AML is missing, choose Get Airships Mod Loader. Extract the AML Windows ZIP, run AML.cmd, complete setup and return to Check again. Choose Install or Update / Reinstall. Disabled mods stay disabled. Launch from Steam and open the Airship Editor.
+
+## Management and removal
+
+Close Airships before changes. Run AML.cmd beside Airships.exe to manage mods. Select Module Grid to disable or remove it. Keep AML for other mods. Unsubscribing alone leaves installed files active. Only install Java mods you trust.
+
+![Setup when AML is missing](workshop/gallery/05-install.png)
 
 ## Controls
 
@@ -33,11 +47,11 @@ Width starts at 35% and changes in one percentage point steps between 25% and 50
 
 ## Compatibility and support
 
-Windows build 25532066 uses Packr and Java 8. AML adds one agent to Airships.json. Module Grid checks three editor classes at startup. Steam verification may remove it. Rerun the installer after verification.
+Windows build 25532066 uses Packr and Java 8. AML adds one agent to Airships.json. Module Grid checks three editor classes at startup. Steam verification may remove it. Run AML setup and choose Repair / Enable after verification.
 
 ## Build from source
 
-Use JDK 21, Python 3.13, PowerShell and a local Steam installation. Set AML_RELEASE to the folder containing the pinned aml-api.jar and AML-0.1.3-windows.zip from the separate AML build. Set `JAVA_HOME` to the JDK directory. From the repository root, run the following with Airships closed.
+Use JDK 21, Python 3.13, PowerShell and a local Steam installation. Set AML_RELEASE to the folder containing the pinned aml-api.jar and AML-0.1.4-windows.zip from the separate AML build. Set `JAVA_HOME` to the JDK directory. From the repository root, run the following with Airships closed.
 
 ```powershell
 .\scripts\build.ps1
