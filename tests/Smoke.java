@@ -3,6 +3,13 @@ import java.util.*;
 public class Smoke {
     public static void main(String[] args) throws Exception {
         if (args.length>0) {
+            if (args[0].equals("conflict")) {
+                ClassLoader loader=Smoke.class.getClassLoader();
+                Class.forName("com.zarkonnen.airships.EditMode$1",false,loader).getDeclaredMethods();
+                if (Boolean.getBoolean("airships.grid.labelsReady")) throw new AssertionError("Patched changed input");
+                Class.forName("com.zarkonnen.airships.EditInfoPanel",false,loader).getDeclaredMethods();
+                return;
+            }
             if (args[0].equals("save")) {
                 Grid.percent=35;
                 Options.columns=6;

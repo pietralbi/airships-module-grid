@@ -19,13 +19,13 @@ Names below are in com.zarkonnen.airships unless indicated. Input and Hooks are 
 
 ## Prototype and implementation plan
 
-1. ModuleGridMod redirects only the two calls in EditPalettePanel from asplit-A.zip. It checks the original class digest before using fixed offsets. Unknown palette bytes leave the class unchanged. Other dependencies can still change independently. Direct archive edits complicate Steam updates and rollback. Shipping a replacement class would include game code. A runtime agent keeps all changes in memory.
+1. ModuleGridMod patches EditPalettePanel, EditInfoPanel and EditMode$1 in memory. It checks the original class digest before using fixed offsets. Unknown palette bytes leave the class unchanged. Other dependencies can still change independently. Direct archive edits complicate Steam updates and rollback. Shipping a replacement class would include game code. A runtime agent keeps all changes in memory.
 2. Grid packs up to eight modules per row with full-width headers. Options places Search and Remove side by side. Grid.removeRow uses the original Remove position for the selected module and its actions, below the text field when search is open. Options registers four native icon buttons per UniScreen using the toolbar arrows and fleet editor icons. ModuleGridMod redirects canFlip, canFlipVertically and canVary during tile drawing. Options builds an entry for the current placement tool using the panel, screen and ship from the Search callback, then reuses those native predicates and EditMode$1$3 through $5 callbacks. Replace remains on eligible target tiles. The stats panel uses 1.25 line spacing for text, hover regions and height calculations.
 3. Check additional GUI scales, locked indicators and keyboard navigation. Profile row measurement before caching. Replace build-specific offsets with descriptor-based ASM matching before public release.
 
 ## Verification
 
-scripts/build.ps1 uses the bundled JVM with -Xverify:all, loads the transformed palette without starting graphics and tests synthetic row grouping. Look for both “Grid palette transformed” and the test success line. JVM verification alone cannot establish that the launcher passes the agent or that drawing works.
+scripts/build.ps1 uses the bundled JVM with -Xverify:all, loads the transformed palette without starting graphics and tests synthetic row grouping. Check the AML log for all three transformed targets and the console for the test results. JVM verification alone cannot establish that the launcher passes the agent or that drawing works.
 
 Manual checks still pending
 
@@ -48,3 +48,11 @@ transform can invalidate offsets. Avoid overlapping patches on those classes.
 The release consumes a pinned standalone AML ZIP and API. Update scripts/aml.sha256
 and the API hash in scripts/build.ps1 only after testing a new AML release.
 The AML ZIP supplies the test loader only. Setup checks the installed loader and calls aml.ModImport in the installed manager. Module Grid does not edit Airships.json.
+
+### Module Grid 0.2.2 verification with AML 0.1.7
+
+The installer accepts AML 0.1.7 and newer 0.1.x releases. The mod uses the public 0.1 API. AML records successful transformations and exceptions. Module Grid uses the context logger for fingerprint warnings and the same logger name for selector file errors. Resource and dispatch checks share one SHA-256 comparison.
+
+The Java 8 build test uses a disposable AML directory with an earlier fixture mod. It changes only the SourceFile name inside EditMode$1. The class remains loadable. Module Grid must log the mismatch, decline its label guard and continue patching EditInfoPanel. The fixture stays outside the release. The normal run verifies all three hooks, 4,500 sprite layouts, row packing and preference restoration.
+
+The copied Packr test exercises installation and the label guard through NativeProbe. The separate Steam API check runs SteamCheck and loads EditPalettePanel. Neither test renders the editor. The [live Steam test](testing.md) covers the final packaged upgrades and editor checks with AML 0.1.7 and Module Grid 0.2.2.

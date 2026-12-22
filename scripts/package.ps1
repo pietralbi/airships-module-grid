@@ -2,7 +2,7 @@ param([string]$Game,[string]$Jdk=$env:JAVA_HOME,[string]$Aml=$env:AML_RELEASE)
 $ErrorActionPreference='Stop'
 & "$PSScriptRoot\build.ps1" -Game $Game -Jdk $Jdk -Aml $Aml
 Copy-Item "$PSScriptRoot\..\.local\ModuleGrid-0.2.2-windows.zip" "$PSScriptRoot\..\workshop\ModuleGrid"
-Write-Host 'ModuleGrid 0.2.2 requires separate AML 0.1.6'
+Write-Host 'ModuleGrid 0.2.2 requires separate AML 0.1.7'
 $workshop=(Resolve-Path "$PSScriptRoot\..\workshop").Path
 $shortcut=Join-Path $workshop 'ModuleGrid\Install-ModuleGrid.cmd'
 $hash=(Get-FileHash -LiteralPath "$workshop\ModuleGrid\ModuleGrid-0.2.2-windows.zip").Hash.ToLowerInvariant()

@@ -6,8 +6,10 @@ import java.io.*;
 import java.nio.file.*;
 import java.lang.reflect.*;
 import java.util.Properties;
+import java.util.logging.Logger;
 
 final class Options {
+    private static final Logger LOG=Logger.getLogger("aml.modulegrid");
     static int columns=4;
     private static final String file=System.getProperty("airships.grid.file");
     static int width() {
@@ -15,7 +17,7 @@ final class Options {
         if (file!=null && Files.exists(Paths.get(file))) {
             try (InputStream in=Files.newInputStream(Paths.get(file))) {
                 p.load(in);
-            } catch (IOException | IllegalArgumentException e) { System.err.println(e); }
+            } catch (IOException | IllegalArgumentException e) { LOG.warning("Unable to read selector options: "+e); }
         }
         columns=value(p.getProperty("columns"),1,8,4);
         return value(System.getProperty("airships.grid.percent",p.getProperty("width")),25,50,35);
@@ -35,7 +37,7 @@ final class Options {
         try {
             try(OutputStream out=Files.newOutputStream(tmp)) { p.store(out,"Airships selector"); }
             Files.move(tmp,dest,StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException e) { System.err.println("Unable to save selector options: "+e); }
+        } catch (IOException e) { LOG.warning("Unable to save selector options: "+e); }
     }
 
     private static final Method[] predicates=new Method[3];

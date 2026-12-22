@@ -1,13 +1,19 @@
-Browse ship parts in a resizable grid with prices and up to eight columns.
+Browse modules by shape and price in the Airship Editor. Resize the sidebar independently of the column count, search by name and keep your layout between sessions.
+
+[b]Subscribing downloads the installer. Run setup once to install or update.[/b]
+
+[h2]What changed in 0.2.2[/h2]
+Module Grid 0.2.2 requires AML 0.1.7 or a newer 0.1.x release. Update AML first. Module Grid now logs the exact editor class and both SHA-256 values if a patch no longer matches. An earlier mod’s changes are preserved. Editor controls and layout are unchanged.
+Verified together through Steam on Airships 1.2.15.3 with AML 0.1.7 and Module Grid 0.2.2. All three editor patches loaded successfully.
 
 [h2]Requirements[/h2]
-[b]Install Airships Mod Loader (AML) first. We recommend 0.1.6. Module Grid does not include AML.[/b]
+[b]Install Airships Mod Loader (AML) 0.1.7 or a newer 0.1.x release first. Module Grid does not include AML.[/b]
 [url=https://github.com/pietralbi/AirshipsModLoader/releases/latest]Download AML[/url]
 Airships: Conquer the Skies 1.2.15.3 on Steam for Windows and permission to modify the game folder. No separate Java installation is required. Airships includes Java 8. No JDK or Python needed.
 
 [h2]Workshop setup[/h2]
 Subscribe, launch Airships, wait for sync and quit the game. Press Win + R and open %APPDATA%\AirshipsGame\steam\mods. Search all subfolders for Install-ModuleGrid.cmd and double-click it beside ModuleGrid-0.2.2-windows.zip.
-If AML is missing, choose Get Airships Mod Loader. Extract the AML Windows ZIP, run AML.cmd, complete setup and return to Check again. Choose Install or Update / Reinstall. Disabled mods stay disabled. Use Launch game in AML 0.1.6 or Play in Steam. Open the Airship Editor.
+If AML is missing, choose Get Airships Mod Loader. Extract the AML Windows ZIP, run AML.cmd, complete setup and return to Check again. Choose Install or Update / Reinstall. Disabled mods stay disabled. Use Launch game in AML 0.1.7 or Play in Steam. Open the Airship Editor.
 
 [h2]Manual ZIP fallback[/h2]
 Extract the entire ModuleGrid-0.2.2-windows.zip to a writable folder and run ModuleGrid.cmd.
@@ -19,6 +25,9 @@ Extract the entire ModuleGrid-0.2.2-windows.zip to a writable folder and run Mod
 [*]Hover over a part for its name and stats. Press Enter to search or K to toggle removal.
 [*]Select a part to see its available actions below Search. X flips horizontally, C flips vertically and N cycles variants.
 [/list]
+[h2]Troubleshooting[/h2]
+If a patch is skipped, check AML/logs/aml-0.log for the class name and fingerprint mismatch. Try the mod alone to check for overlapping patches.
+
 [h2]Management and removal[/h2]
 Close Airships before changes. Run AML.cmd beside Airships.exe to manage mods. Select Module Grid to disable or remove it. Keep AML for other mods. Unsubscribing alone leaves installed files active. Only install Java mods you trust.
 

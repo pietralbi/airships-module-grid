@@ -21,7 +21,7 @@ Copy-Item "$build\aml-loader.jar" $test.FullName
 Copy-Item "$build\mods\modulegrid.jar" "$test\mods"
 $java=Join-Path $Game 'jre\bin\java.exe'
 & $java "-javaagent:$test\aml-loader.jar" -cp "$folder;$Game\asplit-A.zip;$Game\asplit-B.zip" -version
-if ($LASTEXITCODE -or !(Select-String -Path "$test\logs\aml-0.log" -Pattern 'Unsupported version of .*EditInfoPanel')) {
+if ($LASTEXITCODE -or !(Select-String -Path "$test\logs\aml-0.log" -Pattern 'Unsupported version of .*EditInfoPanel SHA-256 mismatch')) {
     throw 'Expected a logged rejection and normal JVM startup'
 }
 Write-Host 'Library detection, explicit override and incompatible editor checks passed.'

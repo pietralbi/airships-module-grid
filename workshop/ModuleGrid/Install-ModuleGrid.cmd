@@ -1,7 +1,7 @@
 @echo off
 setlocal DisableDelayedExpansion
 set "AML_ARCHIVE=%~dp0ModuleGrid-0.2.2-windows.zip"
-set "AML_SHA256=965802d5740661ffc236a67c73fa2edae70058f073d35476a494e0fecf4c0680"
+set "AML_SHA256=a26d8a5a91297628771938680f2166818a94515df0a3708c38b266e0be43a8a0"
 set "AML_CHECK_ONLY="
 if /i "%~1"=="/check" set "AML_CHECK_ONLY=1"
 echo Checking and unpacking ModuleGrid-0.2.2-windows.zip...

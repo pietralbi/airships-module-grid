@@ -19,15 +19,15 @@ function Invoke-Import($mode) {
 }
 function Get-SetupPlan {
     if (![IO.File]::Exists("$root\installation.txt")) {
-        return Stop-Plan 'Airships Mod Loader is not installed' 'Install AML 0.1.6 first. Download the Windows ZIP, extract it, run AML.cmd and choose Install.'
+        return Stop-Plan 'Airships Mod Loader is not installed' 'Install AML 0.1.7 first. Download the Windows ZIP, extract it, run AML.cmd and choose Install.'
     }
     $state=[IO.File]::ReadAllLines("$root\installation.txt")
     if ($state.Length -lt 3 -or $state[0] -ne "$gamePath\Airships.json") {
         return Stop-Plan 'Check your AML installation' 'Repair AML for the game folder shown below.'
     }
     $version=[version]$state[1]
-    if ($version -lt [version]'0.1.4' -or $version.Minor -ne 1 -or $version.Major -ne 0) {
-        return Stop-Plan "AML $version is incompatible" 'This installer requires AML 0.1.4 or a later 0.1.x release. Run the compatible AML setup first.'
+    if ($version -lt [version]'0.1.7' -or $version.Minor -ne 1 -or $version.Major -ne 0) {
+        return Stop-Plan "AML $version is incompatible" 'This installer requires AML 0.1.7 or a later 0.1.x release. Run the compatible AML setup first.'
     }
     foreach ($file in 'aml-manager.jar','aml-manager.jar.sha256','aml-loader.jar','AML.ps1') {
         if (![IO.File]::Exists("$root\$file")) { return Stop-Plan 'AML needs repair' 'Run the AML installer and choose Repair / Enable.' }
@@ -48,8 +48,8 @@ function Get-SetupPlan {
     $mode=Invoke-Import Check
     $button=if ($mode -eq 'Install') { 'Install' } else { 'Update / Reinstall' }
     $detail="Close Airships. Setup will install Module Grid $release into the game below. Your AML installation and preferences will be kept."
-    $finish='Use Play in Steam and open the Airship Editor to see the grid.'
-    if ($version -ge [version]'0.1.6') { $finish='Choose Open Mod Manager, then Launch game. Open the Airship Editor to see the grid.' }
+
+    $finish='Choose Open Mod Manager, then Launch game. Open the Airship Editor to see the grid.'
     if ($mode -eq 'Disabled') {
         $detail='Module Grid is disabled. Setup will update its files and leave it disabled. Close Airships before continuing.'
         $finish='Module Grid is still disabled. Open Mod Manager and check Module Grid to enable it.'

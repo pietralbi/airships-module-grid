@@ -3,43 +3,57 @@ import java.io.*;
 import java.lang.instrument.*;
 import java.security.*;
 import java.math.BigInteger;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.logging.Logger;
 
 public final class ModuleGridMod implements aml.api.AirshipsMod, ClassFileTransformer {
     static final String PKG = "com/zarkonnen/airships/";
     static final String TARGET = PKG + "EditPalettePanel";
     static final String MODE = PKG + "EditMode$1";
+    static final String INFO = PKG + "EditInfoPanel";
     static final String INFO_HASH = "8783f1c1b8a1eea81def96bbb49aab57ea3e30ee61ebdf81b8dbb5968647bcb4";
     static final String MODE_HASH = "677dc88ac0fb25c453f4032559014a3f14b6f104d23837fca78036008c7e1efd";
     static final String HASH = "c75b2dc096b6b8db540fef9f8e4ce786f7b9ad789516b1072120005903efc988";
+    private final Map<String,String> targets = new LinkedHashMap<>();
+    private Logger log;
+
     public void initialize(aml.api.ModContext context) throws Exception {
-        verify(TARGET,HASH);
-        verify(MODE,MODE_HASH);
-        verify(PKG+"EditInfoPanel",INFO_HASH);
-        System.setProperty("airships.grid.file", context.configDirectory().resolve("selector.properties").toString());
-        context.register(TARGET,this);
-        context.register(MODE,this);
-        context.register(PKG+"EditInfoPanel",this);
-    }
-    private static void verify(String name,String expected) throws Exception {
-        try (InputStream in=ClassLoader.getSystemResourceAsStream(name+".class")) {
-            if (in==null) throw new IOException("Missing "+name);
-            MessageDigest hash=MessageDigest.getInstance("SHA-256");
-            byte[] buf=new byte[8192];
-            for (int n;(n=in.read(buf))!=-1;) hash.update(buf,0,n);
-            if (!new BigInteger(1,hash.digest()).equals(new BigInteger(expected,16)))
-                throw new IOException("Unsupported version of "+name);
+        log = context.logger();
+        targets.put(TARGET,HASH);
+        targets.put(MODE,MODE_HASH);
+        targets.put(INFO,INFO_HASH);
+        for (String name : targets.keySet()) {
+            try (InputStream in=ClassLoader.getSystemResourceAsStream(name+".class")) {
+                if (in==null) throw new IOException("Missing "+name);
+                String problem=mismatch(name,in);
+                if (problem!=null) throw new IOException("Unsupported version of "+problem);
+            }
         }
+        System.setProperty("airships.grid.file", context.configDirectory().resolve("selector.properties").toString());
+        for (String name : targets.keySet()) context.register(name,this);
+    }
+
+    private String mismatch(String name,InputStream in) throws IOException, NoSuchAlgorithmException {
+        MessageDigest hash=MessageDigest.getInstance("SHA-256");
+        byte[] buf=new byte[8192];
+        for (int n;(n=in.read(buf))!=-1;) hash.update(buf,0,n);
+        String actual=String.format("%064x",new BigInteger(1,hash.digest()));
+        String expected=targets.get(name);
+        return actual.equals(expected) ? null :
+            name+" SHA-256 mismatch (expected "+expected+", received "+actual+")";
     }
 
     public byte[] transform(ClassLoader loader, String name, Class<?> type,
                             ProtectionDomain domain, byte[] input) {
+        if (!targets.containsKey(name)) return null;
         boolean labels = MODE.equals(name);
-        boolean info = (PKG+"EditInfoPanel").equals(name);
-        if (!info && !labels && !TARGET.equals(name)) return null;
+        boolean info = INFO.equals(name);
         try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(input);
-            if (!new BigInteger(1, digest).equals(new BigInteger(info ? INFO_HASH : labels ? MODE_HASH : HASH, 16))) {
-                System.err.println("Grid disabled for unknown palette build");
+            String problem=mismatch(name,new ByteArrayInputStream(input));
+            if (problem!=null) {
+                log.warning("Skipping patch for "+problem+
+                    ". Input differs from startup resource. Check earlier transformers and class sources.");
                 return null;
             }
             // Only valid for the exact class above. Preserve code lengths and
@@ -123,7 +137,6 @@ public final class ModuleGridMod implements aml.api.AirshipsMod, ClassFileTransf
             }
             out.write(b, end, b.length-end);
             if (labels) System.setProperty("airships.grid.labelsReady","true");
-            System.err.println(info ? "Resizable panel installed" : labels ? "Grid label guard installed" : "Grid palette transformed");
             return buf.toByteArray();
         } catch (Exception e) {
             throw new IllegalStateException(e);

@@ -14,7 +14,7 @@ try {
     $base.vmArgs=@('-Xmx4G','-Dsteam=true')
     $base | ConvertTo-Json | Set-Content $path -Encoding ASCII
     $aml="$copy\AML"
-    Expand-Archive -LiteralPath "$AmlRelease\AML-0.1.6-windows.zip" -DestinationPath "$root\loader"
+    Expand-Archive -LiteralPath "$AmlRelease\AML-0.1.7-windows.zip" -DestinationPath "$root\loader"
     function Invoke-Setup($action) {
         & "$root\loader\AML.ps1" -Game $copy -InstallParent $root -Action $action -Mod modulegrid.jar
     }
@@ -27,6 +27,11 @@ try {
     if ((& "$root\loader\Setup.ps1" -Game $copy -Check).Button -ne 'Install') { throw 'Expected first installation' }
     Invoke-Setup Install
     if ((& "$root\loader\Setup.ps1" -Game $copy -Check).Button -ne 'Repair / Enable') { throw 'Expected repair' }
+    $owner="$aml/installation.txt"
+    $record=[IO.File]::ReadAllText($owner)
+    [IO.File]::WriteAllText($owner,$record.Replace('0.1.7','0.1.6'))
+    if (!(Invoke-Grid Check).Blocked) { throw 'Outdated AML accepted' }
+    [IO.File]::WriteAllText($owner,$record)
     $before=(Get-FileHash $path).Hash
     Invoke-Grid Install
     Invoke-Grid Install
