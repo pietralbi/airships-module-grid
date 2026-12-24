@@ -1,7 +1,7 @@
 {
   "id": "pietralbi-airships-module-grid",
   "name": {
-    "en": "Airships Module Grid [Requires AML]"
+    "en": "Airships Module Grid [requires AML]"
   },
   "description": {
     "en": "Requirements\nInstall Airships Mod Loader (AML) 0.1.7 or a newer 0.1.x release first. Module Grid does not include AML.\nAirships: Conquer the Skies 1.2.15.3 on Steam for Windows and permission to modify the game folder. No separate Java installation is required. Airships includes Java 8. No JDK or Python needed.\n\nWorkshop setup\nSubscribe, launch Airships, wait for sync and quit the game. Press Win + R and open %APPDATA%\\AirshipsGame\\steam\\mods. Search all subfolders for Install-ModuleGrid.cmd and double-click it beside ModuleGrid-0.2.2-windows.zip.\n\nManual fallback\nExtract the entire ModuleGrid-0.2.2-windows.zip to a writable folder and run ModuleGrid.cmd.\n\nIf AML is missing, install it separately and choose Check again. Choose Install or Update / Reinstall. Disabled mods stay disabled. Use Launch game in AML 0.1.7 or Play in Steam. Open the Airship Editor.\nhttps://github.com/pietralbi/airships-module-grid/releases/tag/v0.2.2\nhttps://github.com/pietralbi/AirshipsModLoader/releases/latest"
